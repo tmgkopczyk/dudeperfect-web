@@ -1,9 +1,26 @@
 {% if battle %}
+{% set roster = namespace(changed=false) %}
+{% for round in battle.timeline %}
+    {% for participant in round.results %}
+        {% if participant.team_id and participant.members %}
+            {% for team in battle.teams %}
+                {% if team.name == participant.name %}
+                    {% if (team.players | map(attribute='player_id') | sort | list) !=
+                          (participant.members | map(attribute='player_id') | sort | list) %}
+                        {% set roster.changed = true %}
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    {% endfor %}
+{% endfor %}
 {% from "videos/sections/battle/_score.html" import format_score %}
 <section class="space-y-3">
     <h3 class="text-lg font-medium text-neutral-900">
     {% if battle.teams|length == 1 %}
         Players
+    {% elif roster.changed %}
+        Starting Teams
     {% else %}
         Teams
     {% endif %}
@@ -108,7 +125,7 @@
                         Challenge Rules
                     </summary>
 
-                    <p class="border-t border-neutral-200 px-3 py-3 text-sm text-neutral-600 leading-relaxed">
+                    <p class="border-t border-neutral-200 px-3 py-3 text-sm text-neutral-600 leading-relaxed whitespace-pre-line">
                         {{ round.rules }}
                     </p>
                 </details>
@@ -211,6 +228,8 @@
                                         {{ p.name }}
                                     {% endif %}
                                 </span>
+
+                                {% include "videos/sections/battle/_members.html" %}
 
                                 {% if p.placement %}
                                     <span class="text-neutral-500">
@@ -320,6 +339,12 @@
                             <!-- ========================= -->
                             <!-- Team player statistics    -->
                             <!-- ========================= -->
+
+                            {% if p.members %}
+                                <div class="px-4 py-2 border-b">
+                                    {% include "videos/sections/battle/_members.html" %}
+                                </div>
+                            {% endif %}
 
                             {% if p.players %}
 
@@ -503,6 +528,8 @@
                                 </span>
 
                             </div>
+
+                            {% include "videos/sections/battle/_members.html" %}
 
                             {% if p.status %}
                                 <div class="mt-1 text-xs text-neutral-500 italic">

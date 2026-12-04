@@ -22,3 +22,7 @@ Thumbs.db
 *.sql
 .idea/
 .venv/
+
+# Allow database schema migrations
+!/migrations/
+!/migrations/*.sql

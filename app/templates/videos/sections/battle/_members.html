@@ -1,0 +1,16 @@
+{% if p.members %}
+    <div class="text-xs text-neutral-500 leading-relaxed">
+        {% for member in p.members %}
+            {% if member.slug %}
+                <a
+                    href="{{ url_for('player_page', slug=member.slug) }}"
+                    class="hover:text-[#2EFCE6] hover:underline"
+                >{{ member.name }}</a>
+            {% else %}
+                {{ member.name }}
+            {% endif %}
+            {%- if member.is_guest %} ⭐{% endif -%}
+            {%- if not loop.last %}, {% endif %}
+        {% endfor %}
+    </div>
+{% endif %}

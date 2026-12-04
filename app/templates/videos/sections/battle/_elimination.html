@@ -27,6 +27,8 @@
                 {{ p.name }}
               </span>
 
+              {% include "videos/sections/battle/_members.html" %}
+
               {% if p.status %}
                 <span class="text-xs font-medium
                   {% if p.status == 'advanced' %}
@@ -39,6 +41,60 @@
                 ">
                   {{ p.status|replace('_', ' ')|title }}
                 </span>
+              {% endif %}
+
+              {% if p.players %}
+                <div class="mt-2 space-y-2">
+                  {% for player in p.players %}
+                    <div class="rounded border bg-white px-3 py-2">
+                      <div class="text-sm font-medium">
+                        {% if player.slug %}
+                          <a
+                            href="{{ url_for('player_page', slug=player.slug) }}"
+                            class="hover:text-[#2EFCE6] hover:underline"
+                          >{{ player.name }}</a>
+                        {% else %}
+                          {{ player.name }}
+                        {% endif %}
+                      </div>
+
+                      {% for stat in player.stats %}
+                        <div class="mt-1 text-xs text-neutral-500">
+                          {{ stat.label }}
+                        </div>
+                        <div class="text-sm font-medium text-neutral-700">
+                          {{ stat.value }}
+                        </div>
+                      {% endfor %}
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+
+              {% if p.stats %}
+                <div class="mt-2 flex flex-wrap gap-4">
+                  {% for stat in p.stats %}
+                    <div>
+                      <div class="text-xs text-neutral-500">
+                        {{ stat.label }}
+                      </div>
+                      <div class="text-sm font-medium">
+                        {{ stat.value }}
+                      </div>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+
+              {% if p.reward %}
+                <div class="mt-2 border-t pt-2">
+                  <div class="text-xs font-semibold text-neutral-500">
+                    Reward
+                  </div>
+                  <div class="text-sm text-neutral-700">
+                    {{ p.reward }}
+                  </div>
+                </div>
               {% endif %}
 
               {% if p.notes %}

@@ -167,6 +167,33 @@ def get_battle_view(video_id: int):
                 {"round_id": r["id"]}
             ).mappings().all()
 
+            member_rows = conn.execute(
+                text("""
+                    SELECT
+                        m.battle_round_participant_id AS participant_id,
+                        bp.id AS battle_player_id,
+                        p.id AS player_id,
+                        p.name,
+                        p.slug,
+                        bp.is_guest
+                    FROM v_battle_round_team_members m
+                    JOIN battle_players bp
+                        ON bp.id = m.battle_player_id
+                    JOIN players p
+                        ON p.id = bp.player_id
+                    WHERE m.battle_round_id = :round_id
+                    ORDER BY p.name
+                """),
+                {"round_id": r["id"]}
+            ).mappings().all()
+
+            members_by_participant = defaultdict(list)
+
+            for member in member_rows:
+                members_by_participant[
+                    member["participant_id"]
+                ].append(dict(member))
+
             stat_rows = conn.execute(
                 text("""
                     SELECT
@@ -298,6 +325,10 @@ def get_battle_view(video_id: int):
             for result in results:
                 item = dict(result)
 
+                item["members"] = members_by_participant.get(
+                    result["participant_id"], []
+                )
+
                 detail = stats_by_participant.get(result["participant_id"])
 
                 if detail:
@@ -365,13 +396,13 @@ def get_battle_view(video_id: int):
                 members = conn.execute(
                     text("""
                         SELECT p.name
-                        FROM battle_team_members btm
+                        FROM v_battle_final_team_members btm
                         JOIN battle_players bp
                             ON bp.id = btm.battle_player_id
                         JOIN players p
                             ON p.id = bp.player_id
                         WHERE btm.team_id = :team_id
-                        ORDER BY btm.id
+                        ORDER BY p.name
                     """),
                     {"team_id": result["battle_team_id"]}
                 ).scalars().all()
@@ -2567,7 +2598,7 @@ def get_player_detail(*, player_id: int | None = None, slug: str | None = None):
                           br.player_id = p.id
                           OR EXISTS (
                               SELECT 1
-                              FROM battle_team_members btm
+                              FROM v_battle_final_team_members btm
                               JOIN battle_players winner_bp
                                   ON winner_bp.id = btm.battle_player_id
                               WHERE btm.team_id = br.battle_team_id
@@ -2586,7 +2617,7 @@ def get_player_detail(*, player_id: int | None = None, slug: str | None = None):
                                   br.player_id = p.id
                                   OR EXISTS (
                                       SELECT 1
-                                      FROM battle_team_members btm
+                                      FROM v_battle_final_team_members btm
                                       JOIN battle_players winner_bp
                                           ON winner_bp.id = btm.battle_player_id
                                       WHERE btm.team_id = br.battle_team_id
@@ -2647,7 +2678,7 @@ def get_recent_battles_for_player(player_id: int, limit: int | None = 10):
                       br.player_id = :player_id
                       OR EXISTS (
                           SELECT 1
-                          FROM battle_team_members btm
+                          FROM v_battle_final_team_members btm
                           JOIN battle_players winner_bp
                               ON winner_bp.id = btm.battle_player_id
                           WHERE btm.team_id = br.battle_team_id
@@ -2804,7 +2835,7 @@ def get_head_to_head_battle_stats():
             JOIN battle_teams bt
                 ON bt.id = br.battle_team_id
 
-            JOIN battle_team_members btm
+            JOIN v_battle_final_team_members btm
                 ON btm.team_id = bt.id
 
             JOIN battle_players bp
