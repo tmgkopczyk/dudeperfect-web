@@ -118,6 +118,8 @@ def get_battle_view(video_id: int):
                     br.id,
                     br.round_order,
                     br.name,
+                    br.description,
+                    br.rules,
                     br.score_label,
                     br.round_type
                 FROM battle_rounds br
@@ -148,7 +150,8 @@ def get_battle_view(video_id: int):
                         brp.status,
                         brp.placement,
                         brp.score,
-                        brp.notes
+                        brp.notes,
+                        brp.reward
                     FROM battle_round_participants brp
                     LEFT JOIN battle_players bp
                         ON brp.battle_player_id = bp.id
@@ -310,6 +313,8 @@ def get_battle_view(video_id: int):
                 "id": r["id"],
                 "round_order": r["round_order"],
                 "name": r["name"],
+                "description": r["description"],
+                "rules": r["rules"],
                 "round_type": r["round_type"],
                 "score_label": r["score_label"],
                 "results": round_results,

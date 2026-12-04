@@ -1,0 +1,12 @@
+{% macro format_score(score, label) -%}
+    {%- if score is not none -%}
+        {%- set unit = label|default('points', true) -%}
+        {%- set singular = unit[:-3] ~ 'y' if unit.endswith('ies')
+            else unit[:-1] if unit.endswith('s')
+            else unit -%}
+
+        {{- score -}}
+        {{- ' ' -}}
+        {{- singular if score == 1 else unit -}}
+    {%- endif -%}
+{%- endmacro %}

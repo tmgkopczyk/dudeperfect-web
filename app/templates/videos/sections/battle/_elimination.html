@@ -1,4 +1,83 @@
+{% from "videos/sections/battle/_score.html" import format_score %}
 <div class="space-y-3">
+    <!-- Elimination Round Results -->
+  {% if round.results %}
+
+    <div class="space-y-2">
+
+      {% for p in round.results %}
+
+        <div class="flex items-center justify-between rounded-lg border bg-neutral-50 px-4 py-3">
+
+          <div class="flex items-center gap-3">
+
+            {% if p.placement == 1 %}
+              <span>🏆</span>
+            {% endif %}
+
+            <div class="flex flex-col gap-1">
+
+              <span class="font-medium
+                {% if p.status == 'eliminated' %}
+                  text-neutral-400 line-through
+                {% else %}
+                  text-neutral-900
+                {% endif %}
+              ">
+                {{ p.name }}
+              </span>
+
+              {% if p.status %}
+                <span class="text-xs font-medium
+                  {% if p.status == 'advanced' %}
+                    text-green-600
+                  {% elif p.status == 'eliminated' %}
+                    text-red-500
+                  {% else %}
+                    text-neutral-500
+                  {% endif %}
+                ">
+                  {{ p.status|replace('_', ' ')|title }}
+                </span>
+              {% endif %}
+
+              {% if p.notes %}
+                <span class="text-xs text-neutral-500">
+                  {{ p.notes }}
+                </span>
+              {% endif %}
+
+            </div>
+
+            {% if p.placement %}
+              <span class="text-xs font-medium text-neutral-500">
+                {% if p.placement == 1 %}
+                  1st
+                {% elif p.placement == 2 %}
+                  2nd
+                {% elif p.placement == 3 %}
+                  3rd
+                {% else %}
+                  {{ p.placement }}th
+                {% endif %}
+              </span>
+            {% endif %}
+
+          </div>
+
+          {% if p.score is not none %}
+            <span class="font-semibold text-neutral-900">
+              {{ format_score(p.score, round.score_label) }}
+            </span>
+          {% endif %}
+
+        </div>
+
+      {% endfor %}
+
+    </div>
+
+  {% endif %}
 
   {% for match in round.matches %}
 

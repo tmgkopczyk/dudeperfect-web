@@ -1,5 +1,5 @@
 {% if battle %}
-
+{% from "videos/sections/battle/_score.html" import format_score %}
 <section class="space-y-3">
     <h3 class="text-lg font-medium text-neutral-900">
     {% if battle.teams|length == 1 %}
@@ -91,8 +91,28 @@
 
     <div class="border rounded-lg p-4 space-y-3 bg-white">
 
-        <div class="font-semibold text-neutral-800">
-            {{ round.name }}
+        <div class="space-y-2">
+            <div class="font-semibold text-neutral-800">
+                {{ round.name }}
+            </div>
+
+            {% if round.description %}
+                <p class="text-sm text-neutral-600 leading-relaxed">
+                    {{ round.description }}
+                </p>
+            {% endif %}
+
+            {% if round.rules %}
+                <details class="rounded-lg border border-neutral-200 bg-neutral-50">
+                    <summary class="cursor-pointer px-3 py-2 text-sm font-medium text-neutral-700">
+                        Challenge Rules
+                    </summary>
+
+                    <p class="border-t border-neutral-200 px-3 py-3 text-sm text-neutral-600 leading-relaxed">
+                        {{ round.rules }}
+                    </p>
+                </details>
+            {% endif %}
         </div>
 
         {% if round.round_type == "round_robin" %}
@@ -268,10 +288,17 @@
                                             {{ p.name }}
                                         {% endif %}
                                     </span>
-
-                                    {% if p.placement == 1 %}
-                                        <span class="text-xs font-medium text-neutral-500 uppercase">
-                                            Winner
+                                    {% if p.placement %}
+                                        <span class="text-xs font-medium text-neutral-500">
+                                            {% if p.placement == 1 %}
+                                                1st
+                                            {% elif p.placement == 2 %}
+                                                2nd
+                                            {% elif p.placement == 3 %}
+                                                3rd
+                                            {% else %}
+                                                #{{ p.placement }}
+                                            {% endif %}
                                         </span>
                                     {% endif %}
 
@@ -281,29 +308,12 @@
                                 <!-- Overall score -->
 
                                 {% if p.score is not none %}
-
-                                    <div class="text-right">
-
-                                        <div class="text-2xl font-bold text-neutral-900">
-
-                                            {% if p.score == p.score|int %}
-                                                {{ p.score|int }}
-                                            {% else %}
-                                                {{ "%.1f"|format(p.score) }}
-                                            {% endif %}
-
-                                        </div>
-
-                                        {% if round.score_label %}
-                                            <div class="text-xs text-neutral-500">
-                                                {{ round.score_label }}
-                                            </div>
-                                        {% endif %}
-
+                                <div class="text-right">
+                                    <div class="text-2xl font-bold text-neutral-900">
+                                    {{ format_score(p.score, round.score_label) }}
                                     </div>
-
+                                </div>
                                 {% endif %}
-
                             </div>
 
 
@@ -412,6 +422,21 @@
                                 </div>
 
                             {% endif %}
+                            {% if p.notes %}
+                                <div class="px-4 py-3 border-t text-sm text-neutral-600 leading-relaxed">
+                                    {{ p.notes }}
+                                </div>
+                            {% endif %}
+                            {% if p.reward %}
+                                <div class="px-4 py-3 border-t border-neutral-200">
+                                    <div class="text-xs font-semibold text-neutral-500">
+                                        Reward
+                                    </div>
+                                    <p class="mt-1 text-sm text-neutral-700">
+                                        {{ p.reward }}
+                                    </p>
+                                </div>
+                            {% endif %}
 
                         </div>
 
@@ -438,42 +463,43 @@
                         >
 
                             <div class="flex justify-between items-center">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-medium">
+                                        {% if p.placement == 1 %}
+                                            <span title="Winner">🏆</span>
+                                        {% endif %}
 
-                                <span class="font-medium">
-
-                                    {% if p.placement == 1 %}
-                                        <span title="Winner">🏆</span>
-                                    {% endif %}
-
-                                    {% if p.player_slug %}
-                                        <a
-                                            href="{{ url_for('player_page', slug=p.player_slug) }}"
-                                            class="hover:text-[#2EFCE6] hover:underline"
-                                        >
+                                        {% if p.player_slug %}
+                                            <a
+                                                href="{{ url_for('player_page', slug=p.player_slug) }}"
+                                                class="hover:text-[#2EFCE6] hover:underline"
+                                            >
+                                                {{ p.name }}
+                                            </a>
+                                        {% else %}
                                             {{ p.name }}
-                                        </a>
-                                    {% else %}
-                                        {{ p.name }}
-                                    {% endif %}
+                                        {% endif %}
+                                    </span>
 
-                                </span>
+                                    {% if p.placement %}
+                                        <span class="text-xs font-medium text-neutral-500">
+                                            {% if p.placement == 1 %}
+                                                1st
+                                            {% elif p.placement == 2 %}
+                                                2nd
+                                            {% elif p.placement == 3 %}
+                                                3rd
+                                            {% else %}
+                                                #{{ p.placement }}
+                                            {% endif %}
+                                        </span>
+                                    {% endif %}
+                                </div>
 
                                 <span class="text-neutral-700 text-right">
-
                                     {% if p.score is not none %}
-
-                                        {% if p.score == p.score|int %}
-                                            {{ p.score|int }}
-                                        {% else %}
-                                            {{ "%.1f"|format(p.score) }}
-                                        {% endif %}
-
-                                        {% if round.score_label %}
-                                            {{ round.score_label }}
-                                        {% endif %}
-
+                                        {{ format_score(p.score, round.score_label) }}
                                     {% endif %}
-
                                 </span>
 
                             </div>
@@ -481,6 +507,22 @@
                             {% if p.status %}
                                 <div class="mt-1 text-xs text-neutral-500 italic">
                                     {{ p.status|replace('_', ' ')|title }}
+                                </div>
+                            {% endif %}
+
+                            {% if p.notes %}
+                                <p class="mt-2 text-xs text-neutral-600 leading-relaxed">
+                                    {{ p.notes }}
+                                </p>
+                            {% endif %}
+                            {% if p.reward %}
+                                <div class="mt-2 border-t border-neutral-100 pt-2">
+                                    <div class="text-xs font-semibold text-neutral-500">
+                                        Reward
+                                    </div>
+                                    <p class="mt-1 text-sm text-neutral-700">
+                                        {{ p.reward }}
+                                    </p>
                                 </div>
                             {% endif %}
 
@@ -546,13 +588,7 @@
 
                                             {% if participant.score is not none %}
                                                 <span class="font-semibold text-neutral-900">
-
-                                                    {% if participant.score == participant.score|int %}
-                                                        {{ participant.score|int }}
-                                                    {% else %}
-                                                        {{ "%.1f"|format(participant.score) }}
-                                                    {% endif %}
-
+                                                    {{ format_score(participant.score, round.score_label) }}
                                                 </span>
                                             {% endif %}
 
