@@ -1,0 +1,166 @@
+{% set navigation = [
+  {
+    "label": "Videos",
+    "url": url_for("videos_page"),
+    "children": [
+      ("All Videos", url_for("videos_page")),
+      ("Video Categories", url_for("categories_page"))
+    ]
+  },
+  {
+    "label": "Battles",
+    "url": url_for("battles_page"),
+    "children": [
+      ("All Battles", url_for("battles_page")),
+      ("Head-to-Head", url_for("head_to_head_page"))
+    ]
+  },
+  {
+    "label": "Players",
+    "url": url_for("players_index")
+  },
+  {
+    "label": "Overtime",
+    "url": url_for("overtime_page"),
+    "children": [
+      ("Overview", url_for("overtime_page")),
+      ("Episodes", url_for("overtime_episodes_page")),
+      ("Segments", url_for("overtime_segments_page")),
+      ("Items", url_for("overtime_items_page"))
+    ]
+  },
+  {
+    "label": "Stereotypes",
+    "url": url_for("stereotypes_landing_page"),
+    "children": [
+      ("Episodes", url_for("stereotypes_landing_page")),
+      ("Recurring Stereotypes", url_for("recurring_stereotypes_page")),
+      ("Performers", url_for("stereotype_performers_page"))
+    ]
+  },
+  {
+    "label": "Music",
+    "url": url_for("songs_page"),
+    "children": [
+      ("Songs", url_for("songs_page")),
+      ("Artists", url_for("artists_page"))
+    ]
+  },
+  {
+    "label": "Search",
+    "url": url_for("search_home")
+  },
+  {
+    "label": "Forums",
+    "url": "https://forums.dudeperfectfanarchive.com"
+  },
+  {
+    "label": "Contact",
+    "url": url_for("contact_page"),
+    "muted": true
+  }
+] %}
+
+<header class="bg-[#1F1F1F] text-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center gap-6">
+
+    <!-- Brand -->
+    <a href="{{ url_for('home') }}"
+       class="shrink-0 font-semibold text-[#2EFCE6] hover:text-[#22D3C5]">
+      Dude Perfect Fan Archive
+    </a>
+
+    <!-- Desktop navigation -->
+    <nav aria-label="Main navigation"
+         class="ml-auto hidden xl:flex items-center gap-5 text-base whitespace-nowrap">
+
+      {% for item in navigation %}
+        {% if item.children %}
+          <div class="relative group">
+
+            <a href="{{ item.url }}"
+               class="flex items-center gap-1 hover:text-[#2EFCE6]">
+              {{ item.label }}
+              <span class="text-xs" aria-hidden="true">▾</span>
+            </a>
+
+            <!-- Dropdown -->
+            <div class="invisible absolute right-0 top-full z-50 pt-3 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+
+              <div class="min-w-48 w-max overflow-hidden rounded-lg border border-neutral-700 bg-[#1F1F1F] shadow-lg">
+
+                {% for label, url in item.children %}
+                  <a href="{{ url }}"
+                     class="block px-4 py-3 hover:bg-neutral-800 hover:text-[#2EFCE6]">
+                    {{ label }}
+                  </a>
+                {% endfor %}
+
+              </div>
+            </div>
+          </div>
+
+        {% else %}
+          <a href="{{ item.url }}"
+             class="{% if item.muted %}text-gray-400 {% endif %}hover:text-[#2EFCE6]">
+            {{ item.label }}
+          </a>
+        {% endif %}
+      {% endfor %}
+
+    </nav>
+
+    <!-- Mobile menu button -->
+    <button
+      id="mobile-menu-button"
+      type="button"
+      class="ml-auto xl:hidden px-3 py-2 border border-neutral-600 rounded hover:border-[#2EFCE6] hover:text-[#2EFCE6]"
+      aria-label="Open navigation"
+      aria-controls="mobile-menu"
+      aria-expanded="false"
+    >
+      ☰
+    </button>
+
+  </div>
+
+  <!-- Mobile navigation -->
+  <nav
+    id="mobile-menu"
+    aria-label="Mobile navigation"
+    class="hidden xl:hidden border-t border-neutral-700 px-4 py-4"
+  >
+    <div class="flex flex-col gap-4">
+
+      {% for item in navigation %}
+        {% if item.children %}
+          <div>
+
+            <a href="{{ item.url }}"
+               class="font-medium hover:text-[#2EFCE6]">
+              {{ item.label }}
+            </a>
+
+            <div class="mt-2 ml-4 flex flex-col gap-2 text-sm text-gray-400">
+
+              {% for label, url in item.children %}
+                <a href="{{ url }}"
+                   class="hover:text-[#2EFCE6]">
+                  {{ label }}
+                </a>
+              {% endfor %}
+
+            </div>
+          </div>
+
+        {% else %}
+          <a href="{{ item.url }}"
+             class="{% if item.muted %}text-gray-400 {% endif %}hover:text-[#2EFCE6]">
+            {{ item.label }}
+          </a>
+        {% endif %}
+      {% endfor %}
+
+    </div>
+  </nav>
+</header>
