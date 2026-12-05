@@ -1,90 +1,115 @@
 {% extends "base.html" %}
-
+{% block title %}Home | Dude Perfect Fan Archive{% endblock %}
+{% block description %}Explore Dude Perfect videos, battles, player records, Overtime episodes, stereotypes and music.{% endblock %}
+{% block extra_css %}
+<style>
+  .dp-home{--mint:#2efce6;--panel:#17232c;--line:#2c3c45;--muted:#a4b8c2;color:#f3fbff;background:#0c151c;border-radius:24px;padding:clamp(20px,4vw,48px);overflow:hidden;position:relative}
+  .dp-home *{box-sizing:border-box}
+  .dp-home:before{content:"";position:absolute;right:-160px;top:-230px;width:650px;height:650px;background:radial-gradient(circle,rgba(46,252,230,.15),transparent 65%);pointer-events:none}
+  .dp-home a{text-decoration:none}
+  .dp-kicker{font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--mint)}
+  .dp-top{display:flex;justify-content:space-between;gap:18px;align-items:center;position:relative}
+  .dp-top-note{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:8px 12px;border-radius:30px}
+  .dp-hero{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:stretch;margin-top:36px;position:relative}
+  .dp-hero h1{font-size:clamp(38px,5.2vw,67px);line-height:1.02;font-weight:900;letter-spacing:-.055em;margin:16px 0 20px}
+  .dp-hero h1 em{font-style:normal;color:var(--mint)}
+  .dp-description{color:var(--muted);line-height:1.75;max-width:500px;font-size:15px}
+  .dp-search{display:flex;background:#fff;border-radius:12px;padding:6px;margin-top:28px;max-width:520px;gap:6px}
+  .dp-search input{flex:1;min-width:0;border:0;outline:0;color:#15252d;padding:10px 12px;font-size:14px;background:transparent}
+  .dp-search button,.dp-primary{background:var(--mint);color:#092026;font-weight:800;border:0;border-radius:8px;padding:11px 19px;cursor:pointer}
+  .dp-search button:hover,.dp-primary:hover{background:#8dfff3}
+  .dp-hero-actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:19px}
+  .dp-quiet{color:#d5e8ec;font-size:13px;font-weight:700}
+  .dp-feature{background:linear-gradient(150deg,#203642,#101d25);border:1px solid #3a5660;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;min-height:320px;box-shadow:0 25px 60px #0003}
+  .dp-feature-image{position:relative;min-height:205px;flex:1;background:#10232e}
+  .dp-feature-image img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+  .dp-feature-image:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#101d25,transparent 65%)}
+  .dp-feature-tag{position:absolute;top:15px;left:15px;z-index:1;background:var(--mint);color:#082028;padding:7px 10px;font-size:10px;font-weight:900;letter-spacing:.09em;border-radius:5px}
+  .dp-feature-info{padding:20px 22px 23px}
+  .dp-feature-info h2{font-size:22px;font-weight:850;line-height:1.2;margin:5px 0 9px}
+  .dp-feature-info p{font-size:12px;color:var(--muted)}
+  .dp-section{margin-top:44px;position:relative}
+  .dp-section-header{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:18px}
+  .dp-section-header h2{font-size:23px;font-weight:850;letter-spacing:-.035em;margin-top:6px}
+  .dp-section-header p{color:var(--muted);font-size:13px}
+  .dp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .dp-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;min-height:170px;display:flex;flex-direction:column;transition:transform .2s,border-color .2s,background .2s;color:#f3fbff}
+  .dp-card:hover{transform:translateY(-4px);border-color:var(--mint);background:#1b3039}
+  .dp-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:10px;background:#254149;color:var(--mint);font-size:20px;margin-bottom:20px}
+  .dp-card h3{font-size:17px;font-weight:800;margin-bottom:5px}
+  .dp-card p{font-size:12px;line-height:1.55;color:var(--muted)}
+  .dp-card .dp-arrow{margin-top:auto;align-self:end;color:var(--mint);font-weight:900;font-size:20px}
+  .dp-bottom{display:grid;grid-template-columns:1.3fr .7fr;gap:14px;margin-top:16px}
+  .dp-banner{border:1px solid var(--line);border-radius:14px;background:linear-gradient(120deg,#203f46,#15262f);padding:25px;display:flex;justify-content:space-between;gap:20px;align-items:center}
+  .dp-banner h3{font-size:20px;font-weight:850;margin:7px 0}
+  .dp-banner p{color:var(--muted);font-size:12px;line-height:1.6}
+  .dp-link{display:inline-block;color:var(--mint);font-weight:800;font-size:12px;white-space:nowrap}
+  .dp-mini{border:1px solid var(--line);border-radius:14px;padding:24px;background:#14242d}
+  .dp-mini h3{font-weight:800;font-size:17px;margin:7px 0}
+  .dp-mini p{font-size:12px;color:var(--muted);margin-bottom:14px}
+  @media(max-width:850px){.dp-hero{grid-template-columns:1fr}.dp-feature{min-height:340px}.dp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dp-bottom{grid-template-columns:1fr}}
+  @media(max-width:540px){.dp-home{border-radius:16px;padding:20px 16px}.dp-top-note{display:none}.dp-hero{margin-top:22px;gap:24px}.dp-hero h1{font-size:43px}.dp-grid{grid-template-columns:1fr}.dp-card{min-height:130px}.dp-banner{align-items:flex-start;flex-direction:column}.dp-section{margin-top:32px}.dp-feature-image{min-height:195px}}
+  @media(prefers-reduced-motion:reduce){.dp-card{transition:none}.dp-card:hover{transform:none}}
+</style>
+{% endblock %}
 {% block content %}
-<div class="max-w-4xl mx-auto px-6 py-16 text-center">
-
-  <!-- Hero -->
-  <h1 class="text-4xl font-bold mb-4">
-    Dude Perfect Fan Archive
-  </h1>
-
-  <p class="text-gray-600 text-lg mb-10">
-    Explore videos, battles, players, stereotypes, music and more from Dude Perfect.
-  </p>
-
-  <!-- Primary action -->
-  <div class="mb-14">
+<div class="dp-home">
+  <div class="dp-top"><div class="dp-kicker">The ultimate fan-built archive</div><div class="dp-top-note">Videos · Battles · Players · Music</div></div>
+  <section class="dp-hero" aria-label="Welcome to the archive">
+    <div>
+      <div class="dp-kicker">Explore the history. Relive the moments.</div>
+      <h1>EVERY TRICK.<br>EVERY BATTLE.<br><em>EVERY DUDE.</em></h1>
+      <p class="dp-description">Dive into the Dude Perfect universe. Explore iconic videos, battle results, player records, Overtime moments, stereotypes, and the music behind it all.</p>
+      <form class="dp-search" action="{{ url_for('search_home') }}" method="get" role="search">
+        <label class="sr-only" for="dp-home-query">Search the archive</label>
+        <input id="dp-home-query" name="q" type="search" placeholder="Search videos, players, songs..." required>
+        <button type="submit">Search →</button>
+      </form>
+      <div class="dp-hero-actions"><a class="dp-quiet" href="{{ url_for('videos_page') }}">Browse all videos ↗</a><a class="dp-quiet" href="/head-to-head">Head-to-Head ↗</a></div>
+    </div>
+    {% if featured_video %}
     <a
-      href="{{ url_for('search_home') }}"
-      class="inline-block px-8 py-3 bg-black text-white rounded hover:bg-gray-800 transition"
+      class="dp-feature"
+      href="/videos/{{ featured_video.id }}"
+      aria-label="View {{ featured_video.title }}"
     >
-      Search the Archive
+      <div class="dp-feature-image">
+      <img
+        src="https://i.ytimg.com/vi/{{ featured_video.youtube_video_id }}/hq720.jpg"
+        alt="{{ featured_video.title }} video thumbnail"
+        loading="eager"
+      >
+      <span class="dp-feature-tag">LATEST VIDEO</span>
+      </div>
+
+      <div class="dp-feature-info">
+      <div class="dp-kicker">Latest from Dude Perfect</div>
+
+      <h2>{{ featured_video.title }} ↗</h2>
+
+      {% if featured_video.published_at_date %}
+      <time datetime="{{ featured_video.published_at_date.date().isoformat() }}">
+        {{ featured_video.published_at_date.strftime('%B %-d, %Y') }}
+      </time>
+      {% endif %}
+      </div>
     </a>
-  </div>
-  <!-- Archive sections -->
-<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-left">
-
-  <a
-    href="{{ url_for('videos_page') }}"
-    class="border rounded-lg p-5 hover:border-[#2EFCE6] hover:bg-gray-50 transition"
-  >
-    <div class="font-semibold text-lg">Videos</div>
-    <div class="text-sm text-gray-500 mt-1">
-      Browse the video archive
+	{% endif %}
+  </section>
+  <section class="dp-section" aria-labelledby="dp-explore-title">
+    <div class="dp-section-header"><div><div class="dp-kicker">Find your next deep dive</div><h2 id="dp-explore-title">Explore the archive</h2></div><p>Pick a category to get started</p></div>
+    <div class="dp-grid">
+      <a class="dp-card" href="{{ url_for('videos_page') }}"><span class="dp-icon" aria-hidden="true">▶</span><h3>Videos</h3><p>Browse uploads, categories, and video details.</p><span class="dp-arrow">↗</span></a>
+      <a class="dp-card" href="{{ url_for('battles_page') }}"><span class="dp-icon" aria-hidden="true">🏆</span><h3>Battles</h3><p>Results, winners, and competitive history.</p><span class="dp-arrow">↗</span></a>
+      <a class="dp-card" href="{{ url_for('players_index') }}"><span class="dp-icon" aria-hidden="true">★</span><h3>Players</h3><p>Explore the Dudes and their appearances.</p><span class="dp-arrow">↗</span></a>
+      <a class="dp-card" href="/overtime"><span class="dp-icon" aria-hidden="true">◷</span><h3>Overtime</h3><p>Episodes, recurring segments, and memorable moments.</p><span class="dp-arrow">↗</span></a>
+      <a class="dp-card" href="{{ url_for('stereotypes_landing_page') }}"><span class="dp-icon" aria-hidden="true">◈</span><h3>Stereotypes</h3><p>Episodes, performers, and recurring characters.</p><span class="dp-arrow">↗</span></a>
+      <a class="dp-card" href="{{ url_for('songs_page') }}"><span class="dp-icon" aria-hidden="true">♫</span><h3>Music</h3><p>Find the songs that soundtrack the videos.</p><span class="dp-arrow">↗</span></a>
     </div>
-  </a>
-
-  <a
-    href="{{ url_for('battles_page') }}"
-    class="border rounded-lg p-5 hover:border-[#2EFCE6] hover:bg-gray-50 transition"
-  >
-    <div class="font-semibold text-lg">Battles</div>
-    <div class="text-sm text-gray-500 mt-1">
-      Explore battles, competitors, and winners
+    <div class="dp-bottom">
+      <div class="dp-banner"><div><div class="dp-kicker">Player showdown</div><h3>Who comes out on top?</h3><p>Put two Dude Perfect players side by side with Head-to-Head.</p></div><a class="dp-link" href="/head-to-head">Compare players →</a></div>
+      <div class="dp-mini"><div class="dp-kicker">Behind the soundtrack</div><h3>Discover the artists</h3><p>Explore the people behind the music.</p><a class="dp-link" href="{{ url_for('artists_page') }}">Browse artists →</a></div>
     </div>
-  </a>
-
-  <a
-    href="{{ url_for('players_index') }}"
-    class="border rounded-lg p-5 hover:border-[#2EFCE6] hover:bg-gray-50 transition"
-  >
-    <div class="font-semibold text-lg">Players</div>
-    <div class="text-sm text-gray-500 mt-1">
-      Browse players and their appearances
-    </div>
-  </a>
-
-  <a
-    href="{{ url_for('songs_page') }}"
-    class="border rounded-lg p-5 hover:border-[#2EFCE6] hover:bg-gray-50 transition"
-  >
-    <div class="font-semibold text-lg">Songs</div>
-    <div class="text-sm text-gray-500 mt-1">
-      Discover music used in videos
-    </div>
-  </a>
-
-  <a
-    href="{{ url_for('artists_page') }}"
-    class="border rounded-lg p-5 hover:border-[#2EFCE6] hover:bg-gray-50 transition"
-  >
-    <div class="font-semibold text-lg">Artists</div>
-    <div class="text-sm text-gray-500 mt-1">
-      Browse artists featured in the archive
-    </div>
-  </a>
-
-  <a
-    href="{{ url_for('stereotypes_landing_page') }}"
-    class="border rounded-lg p-5 hover:border-[#2EFCE6] hover:bg-gray-50 transition"
-  >
-  <div class="font-semibold text-lg">Stereotypes</div>
-  <div class="text-sm text-gray-500 mt-1">
-    Explore stereotypes, performers, and recurring characters
-  </div>
-  </a>
-
-  </div>
-
+  </section>
 </div>
 {% endblock %}

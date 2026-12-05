@@ -3562,3 +3562,25 @@ def get_head_to_head_battle_stats():
             dict(row)
             for row in conn.execute(sql).mappings()
         ]
+
+def get_latest_video():
+    with engine.connect() as conn:
+        return conn.execute(
+            text("""
+                SELECT
+                    v.id,
+                    v.youtube_video_id,
+                    v.title,
+                    COALESCE(
+                        v.published_at,
+                        v.original_published_date
+                    ) AS published_at_date
+                FROM videos v
+                WHERE v.availability_status = 'Public'
+                  AND v.channel_id = 1
+                ORDER BY
+                    published_at_date DESC NULLS LAST,
+                    v.id DESC
+                LIMIT 1
+            """)
+        ).mappings().first()

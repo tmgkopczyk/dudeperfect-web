@@ -138,8 +138,15 @@ def favicon():
 
 @pages.get("/", response_class=HTMLResponse)
 def home(request: Request):
-    return render(request, "index.html")
+    featured_video = queries.get_latest_video()
 
+    return render(
+        request,
+        "index.html",
+        {
+            "featured_video": featured_video
+        }
+    )
 
 @pages.get("/search", response_class=HTMLResponse)
 def search_home(request: Request, q: str = ""):
