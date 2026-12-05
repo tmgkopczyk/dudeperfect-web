@@ -178,8 +178,19 @@ def test_api_video_detail():
     assert response.status_code == 200
 
     data = response.json()
-    assert data["id"] == 1
-    assert "Aggie Skates Off Roof" in data["title"]
+
+    assert {
+        "video",
+        "battle",
+        "overtime",
+        "bucket_list",
+        "stereotypes",
+    } <= data.keys()
+
+    assert data["video"]["id"] == 1
+    assert "Aggie Skates Off Roof" in data["video"]["title"]
+    assert data["video"]["youtube_video_id"] == "mWGA_yTpwQ0"
+    assert isinstance(data["video"]["songs"], list)
 
 
 def test_api_player_detail():
@@ -550,7 +561,21 @@ def test_api_video_categories():
     assert "items" in data
     assert "count" in data
     assert isinstance(data["items"], list)
-    assert data["count"] == 6
+    assert data["count"] == 7
+    assert data["count"] == len(data["items"])
+
+    assert {
+        category["slug"]
+        for category in data["items"]
+    } == {
+        "battles",
+        "bucket_list",
+        "overtime",
+        "quest",
+        "squad_games",
+        "stereotypes",
+        "trick_shots",
+    }
 
     category = data["items"][0]
     assert {
@@ -619,7 +644,7 @@ def test_player_battle_history():
 
     assert response.status_code == 200
     assert "Tyler Toney Battles" in response.text
-    assert "We Played Every Sport On Go-Karts" in response.text
+    assert "Rocket League in Real Life" in response.text
     assert "Paper Airplane Battle" in response.text
 
 def test_player_battle_history_not_found():

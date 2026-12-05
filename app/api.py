@@ -217,7 +217,13 @@ def api_video(video_id: int):
             detail="Video not found",
         )
 
-    return video
+    return {
+        "video": video,
+        "battle": queries.get_battle_view(video_id),
+        "overtime": queries.get_overtime_view(video_id),
+        "bucket_list": queries.get_bucket_list_view(video_id),
+        "stereotypes": queries.get_stereotypes_view(video_id),
+    }
 
 
 
