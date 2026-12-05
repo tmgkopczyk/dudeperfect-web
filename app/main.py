@@ -7,10 +7,12 @@ from app.robots import router as robots_router
 from app.sitemap import router as sitemap_router
 from app.api import api as api_router
 from app.overtime.routes import router as overtime_router
+from app.errors import register_error_handlers
 import math
 import os
 import requests
 from app import queries
+import re
 
 
 # =========================
@@ -29,10 +31,15 @@ templates.env.globals["environment"] = os.getenv(
     "CURRENT_ENVIRONMENT",
     "development"
 )
+register_error_handlers(app, templates)
 app.mount(
     "/static",
     StaticFiles(directory=str(BASE_DIR / "static")),
     name="static",
+)
+
+EMAIL_REGEX = re.compile(
+    r"^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$"
 )
 
 # ==========================================
@@ -79,28 +86,36 @@ async def log_requests(request: Request, call_next):
     if request.url.query:
         path += f"?{request.url.query}"
 
-    print(
-        f"REQUEST "
-        f"method={request.method} "
-        f"path={path!r} "
-        f"cf_ip={cf_ip!r} "
-        f"x_forwarded_for={forwarded_for!r} "
-        f"user_agent={user_agent!r} "
-        f"referer={referer!r}",
-        flush=True,
-    )
+    try:
+        response = await call_next(request)
+        status_code = response.status_code
+    except Exception:
+        status_code = 500
+        raise
+    finally:
+        print(
+            f"REQUEST "
+            f"method={request.method} "
+            f"path={path!r} "
+            f"cf_ip={cf_ip!r} "
+            f"x_forwarded_for={forwarded_for!r} "
+            f"user_agent={user_agent!r} "
+            f"referer={referer!r} "
+            f"status={status_code}",
+            flush=True,
+        )
 
-    response = await call_next(request)
     return response
+
 # =========================
 # Config
 # =========================
 
-N8N_WEBHOOK_URL = "https://n8n.khomeserver.com/webhook/dp-contact-7b4f92"
+N8N_WEBHOOK_URL = os.getenv("N8N_WEBHOOK_URL")
 TURNSTILE_SECRET = os.getenv("TURNSTILE_SECRET", "")
 TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
 TURNSTILE_SITE_KEY = os.getenv("TURNSTILE_SITE_KEY", "")
-
+CONTACT_WEBHOOK_SECRET = os.getenv("CONTACT_WEBHOOK_SECRET")
 
 # =========================
 # Helpers
@@ -123,6 +138,25 @@ def verify_turnstile(token: str, remote_ip: str | None = None) -> bool:
         return bool(r.json().get("success"))
     except requests.RequestException:
         return False
+
+def is_valid_email(email: str) -> bool:
+    if len(email) > 254:
+        return False
+
+    if not EMAIL_REGEX.fullmatch(email):
+        return False
+
+    local_part, _, domain = email.partition("@")
+
+    if (
+        len(local_part) > 64
+        or local_part.startswith(".")
+        or local_part.endswith(".")
+        or ".." in local_part
+    ):
+        return False
+
+    return True
 
 # =========================
 # Static / misc
@@ -292,21 +326,34 @@ def contact_submit(
     website: str = Form(""),
     cf_turnstile_response: str = Form("", alias="cf-turnstile-response"),
 ):
-    # Honeypot
+    # Honeypot: silently accept suspected bot submissions
     if website.strip():
         return render(request, "contact_success.html")
 
-    if not name.strip() or not email.strip() or not message.strip():
+    name = name.strip()
+    email = email.strip()
+    message = message.strip()
+
+    # Validate submission
+    if (
+        not name
+        or not email
+        or not message
+        or len(name) > 100
+        or len(message) > 1500
+        or not is_valid_email(email)
+    ):
         return render(
             request,
             "contact.html",
             {
-                "error": "Please fill out all fields.",
+                "error": "Please check your submission and try again.",
                 "turnstile_site_key": TURNSTILE_SITE_KEY,
             },
             status_code=400,
         )
 
+    # Verify Cloudflare Turnstile
     remote_addr = request.client.host if request.client else None
 
     if not verify_turnstile(
@@ -323,18 +370,49 @@ def contact_submit(
             status_code=400,
         )
 
+    # Ensure webhook configuration exists
+    if not N8N_WEBHOOK_URL or not CONTACT_WEBHOOK_SECRET:
+        return render(
+            request,
+            "contact.html",
+            {
+                "error": "Contact form is temporarily unavailable. Please try again later.",
+                "turnstile_site_key": TURNSTILE_SITE_KEY,
+            },
+            status_code=503,
+        )
+
+    # Send submission to authenticated n8n webhook
     try:
-        requests.post(
+        response = requests.post(
             N8N_WEBHOOK_URL,
+            headers={
+                "X-Contact-Secret": CONTACT_WEBHOOK_SECRET,
+            },
             json={
                 "name": name,
                 "email": email,
                 "message": message,
             },
-            timeout=2,
+            timeout=10,
         )
-    except requests.RequestException:
-        pass
+
+        response.raise_for_status()
+
+        # Confirm n8n acknowledged successful delivery
+        if response.json().get("success") is not True:
+            raise ValueError("Webhook did not confirm successful delivery")
+
+    except (requests.RequestException, ValueError):
+        return render(
+            request,
+            "contact.html",
+            {
+                "error": "Your message could not be delivered. Please try again later.",
+                "turnstile_site_key": TURNSTILE_SITE_KEY,
+            },
+            status_code=502,
+        )
 
     return render(request, "contact_success.html")
 # =========================

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}500 - Server Error | Dude Perfect Fan Archive{% endblock %}
+
+{% block content %}
+<section class="py-20 text-center">
+  <h1 class="text-7xl font-bold text-[#1F1F1F]">500</h1>
+
+  <h2 class="mt-4 text-3xl font-bold text-[#1F1F1F]">
+    Internal Server Error
+  </h2>
+
+  <p class="mt-4 text-gray-500">
+    Something went wrong on our end. Please try again later.
+  </p>
+
+  <a
+    href="/"
+    class="mt-8 inline-block rounded-lg bg-[#1F1F1F] px-6 py-3 font-semibold text-[#2EFCE6] hover:bg-neutral-800 hover:text-[#22D3C5]"
+  >
+    Back to Home
+  </a>
+</section>
+{% endblock %}
