@@ -15,6 +15,7 @@
     {% endfor %}
 {% endfor %}
 {% from "videos/sections/battle/_score.html" import format_score %}
+{% from "videos/sections/battle/_placement.html" import format_placement %}
 <section class="space-y-3">
     <h3 class="text-lg font-medium text-neutral-900">
     {% if battle.teams|length == 1 %}
@@ -125,7 +126,7 @@
                         Challenge Rules
                     </summary>
 
-                    <p class="border-t border-neutral-200 px-3 py-3 text-sm text-neutral-600 leading-relaxed whitespace-pre-line">
+                    <p class="border-t border-neutral-200 px-3 py-3 text-sm text-neutral-600 leading-relaxed">
                         {{ round.rules }}
                     </p>
                 </details>
@@ -233,7 +234,7 @@
 
                                 {% if p.placement %}
                                     <span class="text-neutral-500">
-                                        #{{ p.placement }}
+                                        {{ format_placement(p.placement) }}
                                     </span>
                                 {% endif %}
 
@@ -309,15 +310,7 @@
                                     </span>
                                     {% if p.placement %}
                                         <span class="text-xs font-medium text-neutral-500">
-                                            {% if p.placement == 1 %}
-                                                1st
-                                            {% elif p.placement == 2 %}
-                                                2nd
-                                            {% elif p.placement == 3 %}
-                                                3rd
-                                            {% else %}
-                                                #{{ p.placement }}
-                                            {% endif %}{% if round.cumulative_scoring %} overall{% endif %}
+                                            {{ format_placement(p.placement) }}{% if round.cumulative_scoring %} overall{% endif %}
                                         </span>
                                     {% endif %}
 
@@ -453,7 +446,15 @@
                                 </div>
                             {% endif %}
                             {% include "videos/sections/battle/_score_delta.html" %}
-                            {% if p.reward %}
+                            {% set duplicate_reward = (
+                                round.cumulative_scoring
+                                and p.score_delta is not none
+                                and p.score_delta > 0
+                                and p.reward
+                                and (p.reward | trim | lower) ==
+                                    (p.score_delta ~ (' star' if p.score_delta == 1 else ' stars'))
+                            ) %}
+                            {% if p.reward and not duplicate_reward %}
                                 <div class="px-4 py-3 border-t border-neutral-200">
                                     <div class="text-xs font-semibold text-neutral-500">
                                         Reward
@@ -509,15 +510,7 @@
 
                                     {% if p.placement %}
                                         <span class="text-xs font-medium text-neutral-500">
-                                            {% if p.placement == 1 %}
-                                                1st
-                                            {% elif p.placement == 2 %}
-                                                2nd
-                                            {% elif p.placement == 3 %}
-                                                3rd
-                                            {% else %}
-                                                #{{ p.placement }}
-                                            {% endif %}{% if round.cumulative_scoring %} overall{% endif %}
+                                            {{ format_placement(p.placement) }}{% if round.cumulative_scoring %} overall{% endif %}
                                         </span>
                                     {% endif %}
                                 </div>
@@ -544,7 +537,15 @@
                                 </p>
                             {% endif %}
                             {% include "videos/sections/battle/_score_delta.html" %}
-                            {% if p.reward %}
+                            {% set duplicate_reward = (
+                                round.cumulative_scoring
+                                and p.score_delta is not none
+                                and p.score_delta > 0
+                                and p.reward
+                                and (p.reward | trim | lower) ==
+                                    (p.score_delta ~ (' star' if p.score_delta == 1 else ' stars'))
+                            ) %}
+                            {% if p.reward and not duplicate_reward %}
                                 <div class="mt-2 border-t border-neutral-100 pt-2">
                                     <div class="text-xs font-semibold text-neutral-500">
                                         Reward

@@ -1,0 +1,154 @@
+{% from "videos/sections/battle/_score.html" import format_score %}
+{% from "videos/sections/battle/_placement.html" import format_placement %}
+
+{% if battle.final_standings %}
+
+{% set ns = namespace(has_scores=false, has_status=false) %}
+
+{% for result in battle.final_standings %}
+    {% if result.score is not none %}
+        {% set ns.has_scores = true %}
+    {% endif %}
+
+    {% if result.status %}
+        {% set ns.has_status = true %}
+    {% endif %}
+{% endfor %}
+
+{% set final_score_label = 'stars'
+    if battle.id in [69, 109, 114, 120]
+    else none %}
+
+<section class="space-y-3">
+
+    <h2 class="text-xl font-medium text-neutral-900">
+        Final Standings
+    </h2>
+
+    <div class="overflow-x-auto rounded-lg border border-neutral-200">
+
+        <table class="w-full text-sm text-left">
+
+            <thead class="bg-neutral-50 text-neutral-500">
+                <tr>
+                    <th scope="col" class="px-4 py-3 font-medium">
+                        Place
+                    </th>
+
+                    <th scope="col" class="px-4 py-3 font-medium">
+                        Competitor
+                    </th>
+
+                    {% if ns.has_scores %}
+                    <th scope="col" class="px-4 py-3 font-medium text-right">
+                        Score
+                    </th>
+                    {% endif %}
+
+                    {% if ns.has_status %}
+                    <th scope="col" class="px-4 py-3 font-medium">
+                        Result
+                    </th>
+                    {% endif %}
+                </tr>
+            </thead>
+
+            <tbody class="divide-y divide-neutral-200">
+
+                {% for result in battle.final_standings %}
+
+                <tr class="{% if result.placement == 1 %}bg-green-50{% endif %}">
+
+                    <td class="px-4 py-3 font-semibold whitespace-nowrap">
+                        {{ format_placement(result.placement) }}
+                    </td>
+
+                    <td class="px-4 py-3">
+
+                        <div class="font-medium text-neutral-900">
+
+                            {% if result.placement == 1 %}
+                                <span aria-hidden="true">🏆</span>
+                            {% endif %}
+
+                            {{ result.name }}
+
+                        </div>
+
+                        {% if result.notes %}
+                        <div class="mt-1 text-xs text-neutral-500">
+                            {{ result.notes }}
+                        </div>
+                        {% endif %}
+
+                    </td>
+
+                    {% if ns.has_scores %}
+                    <td class="px-4 py-3 text-right whitespace-nowrap">
+
+                        {% if result.score is not none %}
+
+                            {% set score = result.score | int
+                                if result.score == (result.score | int)
+                                else result.score %}
+
+                            {% if final_score_label %}
+                                {{ format_score(score, final_score_label) }}
+                            {% else %}
+                                {{ score }}
+                            {% endif %}
+
+                        {% else %}
+                            —
+                        {% endif %}
+
+                    </td>
+                    {% endif %}
+
+                    {% if ns.has_status %}
+                    <td class="px-4 py-3 whitespace-nowrap">
+
+                        {% if result.status == 'winner' %}
+                            <span class="font-semibold text-green-700">
+                                Winner
+                            </span>
+
+                        {% elif result.status == 'runner_up' %}
+                            <span class="text-neutral-600">
+                                Runner-up
+                            </span>
+
+                        {% elif result.status == 'eliminated' %}
+                            <span class="text-red-600">
+                                Eliminated
+                            </span>
+
+                        {% elif result.status %}
+                            <span class="text-neutral-600">
+                                {{ result.status | replace('_', ' ') | capitalize }}
+                            </span>
+
+                        {% else %}
+                            —
+                        {% endif %}
+
+                    </td>
+                    {% endif %}
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <p class="text-xs text-neutral-500">
+        Standings reflect the final results currently recorded in the archive.
+    </p>
+
+</section>
+
+{% endif %}

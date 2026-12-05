@@ -1,0 +1,19 @@
+{% macro format_placement(placement) -%}
+    {%- if placement is not none -%}
+        {%- set n = placement | int -%}
+
+        {%- if n % 100 in [11, 12, 13] -%}
+            {{- n -}}th
+        {%- elif n % 10 == 1 -%}
+            {{- n -}}st
+        {%- elif n % 10 == 2 -%}
+            {{- n -}}nd
+        {%- elif n % 10 == 3 -%}
+            {{- n -}}rd
+        {%- else -%}
+            {{- n -}}th
+        {%- endif -%}
+    {%- else -%}
+        —
+    {%- endif -%}
+{%- endmacro %}

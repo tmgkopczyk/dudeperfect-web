@@ -2,6 +2,76 @@ from collections import defaultdict, Counter
 from sqlalchemy import text
 from app.db import engine
 
+def get_battle_summary(video_id: int):
+    """Return lightweight battle information for the video overview."""
+
+    sql = text("""
+        SELECT
+            b.id,
+            v.title,
+            b.description,
+
+            (
+                SELECT COUNT(DISTINCT bp.player_id)
+                FROM battle_players bp
+                WHERE bp.battle_id = b.id
+            ) AS competitor_count,
+
+            (
+                SELECT COUNT(*)
+                FROM battle_rounds br
+                WHERE br.battle_id = b.id
+            ) AS round_count,
+
+            (
+                SELECT STRING_AGG(
+                    CASE
+                        WHEN r.player_id IS NOT NULL THEN p.name
+                        WHEN r.battle_team_id IS NOT NULL THEN
+                            bt.name ||
+                            CASE
+                                WHEN members.names IS NOT NULL
+                                THEN ' (' || members.names || ')'
+                                ELSE ''
+                            END
+                    END,
+                    ', ' ORDER BY COALESCE(p.name, bt.name)
+                )
+                FROM battle_results r
+                LEFT JOIN players p
+                    ON p.id = r.player_id
+                LEFT JOIN battle_teams bt
+                    ON bt.id = r.battle_team_id
+                LEFT JOIN LATERAL (
+                    SELECT STRING_AGG(
+                        mp.name, ', ' ORDER BY mp.name
+                    ) AS names
+                    FROM v_battle_final_team_members btm
+                    JOIN battle_players bp
+                        ON bp.id = btm.battle_player_id
+                    JOIN players mp
+                        ON mp.id = bp.player_id
+                    WHERE btm.team_id = r.battle_team_id
+                ) members ON TRUE
+                WHERE r.battle_id = b.id
+                  AND r.placement = 1
+            ) AS winner
+
+        FROM battles b
+        JOIN videos v
+            ON v.id = b.video_id
+        WHERE b.video_id = :video_id
+    """)
+
+    with engine.connect() as conn:
+        row = conn.execute(
+            sql,
+            {"video_id": video_id}
+        ).mappings().first()
+
+        return dict(row) if row else None
+
+
 def get_battle_view(video_id: int):
     with engine.connect() as conn:
 

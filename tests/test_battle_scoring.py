@@ -1,3 +1,6 @@
+import re
+from unittest.mock import patch
+
 from fastapi.testclient import TestClient
 from app.main import app
 
@@ -149,7 +152,7 @@ def test_traditional_team_battle_unchanged():
 
 
 def test_idiom_battle_html():
-    response = client.get("/videos/731")
+    response = client.get("/battles/120")
 
     assert response.status_code == 200
 
@@ -163,10 +166,88 @@ def test_idiom_battle_html():
     assert "+1 star earned" in html
     assert "overall" in html
     assert "★" in html
+    assert "Final Standings" in html
+    assert "/videos/731#battle" in html
+    assert html.count("+1 star earned") == 11
+    assert not re.search(r">\s*Reward\s*<", html)
+    assert not re.search(r"#\d+\s*overall", html)
+    assert re.search(r"4th\s+overall", html)
 
 
 def test_fractional_stars_html():
-    response = client.get("/videos/377")
+    response = client.get("/battles/109")
 
     assert response.status_code == 200
     assert "+0.5 stars earned" in response.text
+
+
+def test_idiom_video_battle_summary():
+    response = client.get("/videos/731")
+    assert response.status_code == 200
+
+    html = response.text
+
+    assert "Battle Overview" in html
+    assert "Garrett" in html
+    assert "/battles/120" in html
+    assert "View full battle details" in html
+
+    assert re.search(
+        r'Competitors\s*</div>\s*<div[^>]*>\s*5\s*</div>',
+        html,
+    )
+
+    assert re.search(
+        r'Battle rounds\s*</div>\s*<div[^>]*>\s*11\s*</div>',
+        html,
+    )
+
+    assert "Hold Your Horses" not in html
+    assert "Steal Your Thunder" not in html
+    assert "Elimination Order" not in html
+    assert "Final Standings" not in html
+    assert "+1 star earned" not in html
+
+
+def test_video_page_uses_lightweight_battle_summary():
+    with patch(
+        "app.main.queries.get_battle_view",
+        side_effect=AssertionError(
+            "Video page must not load full battle details"
+        ),
+    ) as full_view:
+        response = client.get("/videos/731")
+
+        assert response.status_code == 200
+        assert "Battle Overview" in response.text
+        full_view.assert_not_called()
+
+
+def test_idiom_final_standings_html():
+    response = client.get("/battles/120")
+    assert response.status_code == 200
+
+    html = response.text
+    standings = html.split("Final Standings", 1)[1]
+    standings = standings.split("</table>", 1)[0]
+
+    rows = re.findall(
+        r"<tr\b[^>]*>(.*?)</tr>",
+        standings,
+        flags=re.S,
+    )
+
+    expected = [
+        ("1st", "Garrett", "4 stars"),
+        ("2nd", "Coby", "3 stars"),
+        ("3rd", "Tyler", "2 stars"),
+        ("4th", "Cody", "1 star"),
+        ("4th", "Cory", "1 star"),
+    ]
+
+    assert len(rows) == 6  # Header + five competitors
+
+    for row, (place, name, score) in zip(rows[1:], expected):
+        assert place in row
+        assert name in row
+        assert score in row

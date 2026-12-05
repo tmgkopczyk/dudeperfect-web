@@ -1,0 +1,71 @@
+<section class="space-y-5">
+
+  <div>
+    <h2 class="text-xl font-medium text-neutral-900">
+      Battle Overview
+    </h2>
+
+    {% if battle.description %}
+    <p class="mt-2 text-sm text-neutral-600">
+      {{ battle.description }}
+    </p>
+    {% endif %}
+  </div>
+
+  {% if battle.winner %}
+  <div class="rounded-lg border border-green-200 bg-green-50 px-4 py-3">
+    <div class="text-xs font-medium uppercase tracking-wide text-green-600">
+      Winner
+    </div>
+
+    <div class="mt-1 text-lg font-semibold text-green-800">
+      🏆 {{ battle.winner }}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="grid grid-cols-2 gap-3">
+
+    <div class="rounded-lg border border-neutral-200 p-4">
+      <div class="text-sm text-neutral-500">
+        Competitors
+      </div>
+
+      <div class="mt-1 text-2xl font-semibold text-neutral-900">
+        {{ battle.competitor_count }}
+      </div>
+    </div>
+
+    <div class="rounded-lg border border-neutral-200 p-4">
+      <div class="text-sm text-neutral-500">
+        Battle rounds
+      </div>
+
+      <div class="mt-1 text-2xl font-semibold text-neutral-900">
+        {{ battle.round_count }}
+      </div>
+    </div>
+
+  </div>
+
+  <div class="rounded-lg border border-neutral-200 bg-neutral-50 p-4">
+    <h3 class="font-semibold text-neutral-900">
+      Explore the battle
+    </h3>
+
+    <p class="mt-1 text-sm text-neutral-500">
+      View competitors, rules, round-by-round results,
+      performance statistics and final standings.
+    </p>
+
+    <a
+      href="{{ url_for('battle_detail', battle_id=battle.id) }}"
+      class="mt-4 inline-flex items-center rounded-lg bg-[#2EFCE6]
+             px-4 py-2 text-sm font-semibold text-neutral-900
+             hover:opacity-80"
+    >
+      View full battle details →
+    </a>
+  </div>
+
+</section>
