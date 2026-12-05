@@ -34,7 +34,17 @@
 
   </header>
 
-  <!-- Video -->
+  <!-- Original video -->
+  {% if episode.video_id is not none %}
+  <a
+    href="/videos/{{ episode.video_id }}#overtime"
+    class="inline-flex items-center rounded-lg border
+           border-neutral-200 px-4 py-2 text-sm font-medium
+           text-neutral-700 hover:bg-neutral-50"
+  >
+    ← View original video
+  </a>
+  {% endif %}
 
 
   <!-- Segments -->

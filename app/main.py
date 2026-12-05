@@ -848,7 +848,7 @@ def video_detail(
         {
             "video": video,
             "battle": queries.get_battle_summary(video_id),
-            "overtime": queries.get_overtime_view(video_id),
+            "overtime": queries.get_overtime_summary(video_id),
             "bucket_list": queries.get_bucket_list_view(video_id),
             "stereotypes": queries.get_stereotypes_view(video_id),
         },

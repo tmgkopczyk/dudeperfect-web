@@ -594,6 +594,67 @@ def get_battle_video_id(battle_id: int):
             {"battle_id": battle_id},
         ).scalar_one_or_none()
 
+def get_overtime_summary(video_id: int):
+    """Return lightweight Overtime information for the video overview."""
+    sql = text("""
+        SELECT
+            oe.id AS episode_id,
+            oe.episode_number,
+            os.id AS segment_id,
+            os.segment_order,
+            os.title,
+            os.notes,
+            st.name AS segment_type,
+            st.canonical_name
+        FROM overtime_episodes oe
+        JOIN overtime_segments os
+            ON os.episode_id = oe.id
+        JOIN overtime_segment_types st
+            ON st.id = os.segment_type_id
+        WHERE oe.video_id = :video_id
+        ORDER BY os.segment_order NULLS LAST, os.id
+    """)
+
+    with engine.connect() as conn:
+        rows = conn.execute(
+            sql,
+            {"video_id": video_id},
+        ).mappings().all()
+
+    if not rows:
+        return None
+
+    segments = []
+
+    for row in rows:
+        display_name = row["segment_type"]
+
+        if display_name == "Misc Segment":
+            display_name = (
+                row["title"]
+                or row["notes"]
+                or display_name
+            )
+
+        segments.append({
+            "segment_id": row["segment_id"],
+            "segment_order": row["segment_order"],
+            "segment_type": row["segment_type"],
+            "canonical_name": (
+                row["canonical_name"] or row["segment_type"]
+            ),
+            "display_name": display_name,
+            "title": row["title"],
+        })
+
+    return {
+        "id": rows[0]["episode_id"],
+        "episode_number": rows[0]["episode_number"],
+        "segment_count": len(segments),
+        "segments": segments,
+    }
+
+
 def get_overtime_view(video_id: int):
     with engine.connect() as conn:
 
@@ -1105,7 +1166,6 @@ def get_overtime_view(video_id: int):
                     "questions": [dict(q) for q in questions]
                 })
             elif canonical_type == "Culture Clash":
-                print(segment)
                 event = conn.execute(
                     text("""
                         SELECT

@@ -45,8 +45,12 @@
       </div>
 
       <div class="text-sm text-neutral-500">
-        {{ overtime.segments | length }}
-        {% if overtime.segments | length == 1 %}
+        {% if overtime.episode_number is not none %}
+          Episode {{ overtime.episode_number }}
+          ·
+        {% endif %}
+        {{ overtime.segment_count }}
+        {% if overtime.segment_count == 1 %}
           segment
         {% else %}
           segments
