@@ -131,7 +131,16 @@ def get_battle_view(video_id: int):
 
         timeline = []
 
+        # Cumulative mini-game battles.
+        cumulative_battle_ids = {109, 114, 120}
+        previous_scores = {}
+
         for r in rounds:
+
+            cumulative_scoring = (
+                battle_row["battle_id"] in cumulative_battle_ids
+                and (r["score_label"] or "").lower() in ("star", "stars")
+            )
 
             # =====================
             # Overall round results
@@ -320,6 +329,29 @@ def get_battle_view(video_id: int):
             # Add round to timeline
             # =====================
 
+            elimination_rows = conn.execute(
+                text("""
+                    SELECT
+                        bre.elimination_order,
+                        bp.id AS battle_player_id,
+                        p.id AS player_id,
+                        p.slug AS player_slug,
+                        bt.id AS team_id,
+                        COALESCE(p.name, bt.name) AS name,
+                        bre.notes
+                    FROM battle_round_eliminations bre
+                    LEFT JOIN battle_players bp
+                        ON bp.id = bre.battle_player_id
+                    LEFT JOIN players p
+                        ON p.id = bp.player_id
+                    LEFT JOIN battle_teams bt
+                        ON bt.id = bre.battle_team_id
+                    WHERE bre.battle_round_id = :round_id
+                    ORDER BY bre.elimination_order
+                """),
+                {"round_id": r["id"]}
+            ).mappings().all()
+
             round_results = []
 
             for result in results:
@@ -338,6 +370,28 @@ def get_battle_view(video_id: int):
                     item["stats"] = []
                     item["players"] = []
 
+                item["score_delta"] = None
+
+                if cumulative_scoring and item["score"] is not None:
+                    if item["battle_player_id"] is not None:
+                        participant_key = (
+                            "player", item["battle_player_id"]
+                        )
+                    else:
+                        participant_key = (
+                            "team", item["team_id"]
+                        )
+
+                    previous_score = previous_scores.get(
+                        participant_key, 0
+                    )
+
+                    item["score_delta"] = (
+                        item["score"] - previous_score
+                    )
+
+                    previous_scores[participant_key] = item["score"]
+
                 round_results.append(item)
 
             timeline.append({
@@ -348,7 +402,9 @@ def get_battle_view(video_id: int):
                 "rules": r["rules"],
                 "round_type": r["round_type"],
                 "score_label": r["score_label"],
+                "cumulative_scoring": cumulative_scoring,
                 "results": round_results,
+                "eliminations": [dict(x) for x in elimination_rows],
                 "matches": matches
             })
 

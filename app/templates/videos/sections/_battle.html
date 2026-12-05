@@ -291,7 +291,7 @@
 
                                 <div class="flex items-center gap-2">
 
-                                    {% if p.placement == 1 %}
+                                    {% if p.placement == 1 and not round.cumulative_scoring %}
                                         <span title="Winner">🏆</span>
                                     {% endif %}
 
@@ -317,7 +317,7 @@
                                                 3rd
                                             {% else %}
                                                 #{{ p.placement }}
-                                            {% endif %}
+                                            {% endif %}{% if round.cumulative_scoring %} overall{% endif %}
                                         </span>
                                     {% endif %}
 
@@ -452,6 +452,7 @@
                                     {{ p.notes }}
                                 </div>
                             {% endif %}
+                            {% include "videos/sections/battle/_score_delta.html" %}
                             {% if p.reward %}
                                 <div class="px-4 py-3 border-t border-neutral-200">
                                     <div class="text-xs font-semibold text-neutral-500">
@@ -490,7 +491,7 @@
                             <div class="flex justify-between items-center">
                                 <div class="flex items-center gap-2">
                                     <span class="font-medium">
-                                        {% if p.placement == 1 %}
+                                        {% if p.placement == 1 and not round.cumulative_scoring %}
                                             <span title="Winner">🏆</span>
                                         {% endif %}
 
@@ -516,7 +517,7 @@
                                                 3rd
                                             {% else %}
                                                 #{{ p.placement }}
-                                            {% endif %}
+                                            {% endif %}{% if round.cumulative_scoring %} overall{% endif %}
                                         </span>
                                     {% endif %}
                                 </div>
@@ -542,6 +543,7 @@
                                     {{ p.notes }}
                                 </p>
                             {% endif %}
+                            {% include "videos/sections/battle/_score_delta.html" %}
                             {% if p.reward %}
                                 <div class="mt-2 border-t border-neutral-100 pt-2">
                                     <div class="text-xs font-semibold text-neutral-500">
@@ -636,6 +638,8 @@
             {% endif %}
 
         {% endif %}
+
+        {% include "videos/sections/battle/_elimination_order.html" %}
 
     </div>
 

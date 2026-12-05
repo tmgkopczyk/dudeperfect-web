@@ -1,0 +1,36 @@
+{% if round.eliminations %}
+    <div class="pt-3 border-t space-y-2">
+        <div class="text-sm font-semibold text-neutral-700">
+            Elimination Order
+        </div>
+
+        <ol class="space-y-2 text-sm">
+            {% for e in round.eliminations %}
+                <li class="flex items-center gap-3 rounded border bg-neutral-50 px-3 py-2">
+                    <span class="text-neutral-500">
+                        #{{ e.elimination_order }}
+                    </span>
+
+                    <div>
+                        <div class="font-medium text-neutral-800">
+                            {% if e.player_slug %}
+                                <a href="{{ url_for('player_page', slug=e.player_slug) }}"
+                                   class="hover:text-[#2EFCE6] hover:underline">
+                                    {{ e.name }}
+                                </a>
+                            {% else %}
+                                {{ e.name }}
+                            {% endif %}
+                        </div>
+
+                        {% if e.notes %}
+                            <div class="text-xs text-neutral-500">
+                                {{ e.notes }}
+                            </div>
+                        {% endif %}
+                    </div>
+                </li>
+            {% endfor %}
+        </ol>
+    </div>
+{% endif %}

@@ -1,0 +1,11 @@
+{% if round.cumulative_scoring and p.score_delta is not none %}
+    {% if p.score_delta > 0 %}
+        <div class="px-3 py-2 text-sm font-semibold text-green-700">
+            +{{ p.score_delta }} {{ 'star' if p.score_delta == 1 else 'stars' }} earned
+        </div>
+    {% elif p.score_delta < 0 %}
+        <div class="px-3 py-2 text-sm font-semibold text-red-600">
+            {{ p.score_delta }} {{ 'star' if p.score_delta == -1 else 'stars' }}
+        </div>
+    {% endif %}
+{% endif %}

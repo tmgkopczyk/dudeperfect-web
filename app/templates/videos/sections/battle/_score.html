@@ -5,6 +5,10 @@
             else unit[:-1] if unit.endswith('s')
             else unit -%}
 
+        {%- if unit|lower in ('star', 'stars') -%}
+            <span class="text-yellow-500" aria-hidden="true">★</span>
+            {{- ' ' -}}
+        {%- endif -%}
         {{- score -}}
         {{- ' ' -}}
         {{- singular if score == 1 else unit -}}
