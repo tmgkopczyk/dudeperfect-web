@@ -2847,9 +2847,19 @@ def get_player_detail(*, player_id: int | None = None, slug: str | None = None):
                 ) AS total_battles,
 
                 (
+                    SELECT COUNT(DISTINCT bp.battle_id)
+                    FROM battle_players bp
+                    JOIN battles b ON b.id = bp.battle_id
+                    WHERE bp.player_id = p.id
+                      AND b.winner_status IN ('declared', 'tie')
+                ) AS decided_battles,
+
+                (
                     SELECT COUNT(DISTINCT br.battle_id)
                     FROM battle_results br
+                    JOIN battles b ON b.id = br.battle_id
                     WHERE br.placement = 1
+                      AND b.winner_status IN ('declared', 'tie')
                       AND (
                           br.player_id = p.id
                           OR EXISTS (
@@ -2868,7 +2878,9 @@ def get_player_detail(*, player_id: int | None = None, slug: str | None = None):
                         (
                             SELECT COUNT(DISTINCT br.battle_id)
                             FROM battle_results br
+                            JOIN battles b ON b.id = br.battle_id
                             WHERE br.placement = 1
+                              AND b.winner_status IN ('declared', 'tie')
                               AND (
                                   br.player_id = p.id
                                   OR EXISTS (
@@ -2887,7 +2899,9 @@ def get_player_detail(*, player_id: int | None = None, slug: str | None = None):
                         (
                             SELECT COUNT(DISTINCT bp.battle_id)
                             FROM battle_players bp
+                            JOIN battles b ON b.id = bp.battle_id
                             WHERE bp.player_id = p.id
+                              AND b.winner_status IN ('declared', 'tie')
                         ),
                         0
                     ),
@@ -3068,18 +3082,22 @@ def get_head_to_head_battle_stats():
 
         appearances AS (
             SELECT DISTINCT
-                player_id,
-                battle_id
-            FROM battle_players
+                bp.player_id,
+                bp.battle_id,
+                b.winner_status
+            FROM battle_players bp
+            JOIN battles b ON b.id = bp.battle_id
         ),
 
         individual_wins AS (
             SELECT DISTINCT
-                player_id,
-                battle_id
-            FROM battle_results
-            WHERE player_id IS NOT NULL
-              AND placement = 1
+                br.player_id,
+                br.battle_id
+            FROM battle_results br
+            JOIN battles b ON b.id = br.battle_id
+            WHERE br.player_id IS NOT NULL
+              AND br.placement = 1
+              AND b.winner_status IN ('declared', 'tie')
         ),
 
         team_wins AS (
@@ -3097,8 +3115,11 @@ def get_head_to_head_battle_stats():
             JOIN battle_players bp
                 ON bp.id = btm.battle_player_id
 
+            JOIN battles b ON b.id = br.battle_id
+
             WHERE br.battle_team_id IS NOT NULL
               AND br.placement = 1
+              AND b.winner_status IN ('declared', 'tie')
         ),
 
         counts AS (
@@ -3106,6 +3127,10 @@ def get_head_to_head_battle_stats():
                 a.player_id,
 
                 COUNT(*) AS appearances,
+
+                COUNT(*) FILTER (
+                    WHERE a.winner_status IN ('declared', 'tie')
+                ) AS decided_battles,
 
                 COUNT(*) FILTER (
                     WHERE iw.battle_id IS NOT NULL
@@ -3522,6 +3547,9 @@ def get_head_to_head_battle_stats():
             COALESCE(c.appearances, 0)
                 AS appearances,
 
+            COALESCE(c.decided_battles, 0)
+                AS decided_battles,
+
             COALESCE(c.individual_wins, 0)
                 AS individual_wins,
 
@@ -3531,14 +3559,11 @@ def get_head_to_head_battle_stats():
             COALESCE(c.total_wins, 0)
                 AS total_wins,
 
-            CASE
-                WHEN c.appearances > 0
-                THEN ROUND(
-                    c.total_wins * 100.0 / c.appearances,
-                    2
-                )
-                ELSE 0
-            END AS win_percentage,
+            ROUND(
+                c.total_wins * 100.0
+                / NULLIF(c.decided_battles, 0),
+                2
+            ) AS win_percentage,
 
             -- Wheel Hosting Statistics
             COALESCE(wc.wheel_events_hosted, 0)
