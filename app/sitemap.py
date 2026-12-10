@@ -22,6 +22,7 @@ def sitemap():
         f"{BASE_URL}/videos/categories",
         f"{BASE_URL}/players",
         f"{BASE_URL}/contact",
+        f"{BASE_URL}/bucket-list",
     ])
 
     # --- Category pages (DB-backed slugs) ---
@@ -36,6 +37,16 @@ def sitemap():
         # --- Videos ---
         for row in conn.execute(text("SELECT id FROM videos")):
             urls.append(f"{BASE_URL}/videos/{row.id}")
+
+        # --- Bucket List episodes ---
+        for row in conn.execute(text("""
+            SELECT id
+            FROM bucket_list_episodes
+            ORDER BY episode_number, id
+        """)):
+            urls.append(
+                f"{BASE_URL}/bucket-list/episodes/{row.id}"
+            )
 
         # --- Songs ---
         for row in conn.execute(text("SELECT id FROM songs")):

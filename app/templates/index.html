@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Home | Dude Perfect Fan Archive{% endblock %}
-{% block description %}Explore Dude Perfect videos, battles, player records, Overtime episodes, stereotypes and music.{% endblock %}
+{% block description %}Explore Dude Perfect videos, battles, player records, Overtime episodes, Bucket List adventures, stereotypes and music.{% endblock %}
 {% block extra_css %}
 <style>
   .dp-home{--mint:#2efce6;--panel:#17232c;--line:#2c3c45;--muted:#a4b8c2;color:#f3fbff;background:#0c151c;border-radius:24px;padding:clamp(20px,4vw,48px);overflow:hidden;position:relative}
@@ -59,7 +59,7 @@
     <div>
       <div class="dp-kicker">Explore the history. Relive the moments.</div>
       <h1>EVERY TRICK.<br>EVERY BATTLE.<br><em>EVERY DUDE.</em></h1>
-      <p class="dp-description">Dive into the Dude Perfect universe. Explore iconic videos, battle results, player records, Overtime moments, stereotypes, and the music behind it all.</p>
+      <p class="dp-description">Dive into the Dude Perfect universe. Explore iconic videos, battle results, player records, Overtime moments, Bucket List adventures, stereotypes, and the music behind it all.</p>
       <form class="dp-search" action="{{ url_for('search_home') }}" method="get" role="search">
         <label class="sr-only" for="dp-home-query">Search the archive</label>
         <input id="dp-home-query" name="q" type="search" placeholder="Search videos, players, songs..." required>
@@ -103,6 +103,7 @@
       <a class="dp-card" href="{{ url_for('battles_page') }}"><span class="dp-icon" aria-hidden="true">🏆</span><h3>Battles</h3><p>Results, winners, and competitive history.</p><span class="dp-arrow">↗</span></a>
       <a class="dp-card" href="{{ url_for('players_index') }}"><span class="dp-icon" aria-hidden="true">★</span><h3>Players</h3><p>Explore the Dudes and their appearances.</p><span class="dp-arrow">↗</span></a>
       <a class="dp-card" href="/overtime"><span class="dp-icon" aria-hidden="true">◷</span><h3>Overtime</h3><p>Episodes, recurring segments, and memorable moments.</p><span class="dp-arrow">↗</span></a>
+      <a class="dp-card" href="{{ url_for('bucket_list_page') }}"><span class="dp-icon" aria-hidden="true">✓</span><h3>Bucket List</h3><p>Adventures, destinations, and recorded tasks.</p><span class="dp-arrow">↗</span></a>
       <a class="dp-card" href="{{ url_for('stereotypes_landing_page') }}"><span class="dp-icon" aria-hidden="true">◈</span><h3>Stereotypes</h3><p>Episodes, performers, and recurring characters.</p><span class="dp-arrow">↗</span></a>
       <a class="dp-card" href="{{ url_for('songs_page') }}"><span class="dp-icon" aria-hidden="true">♫</span><h3>Music</h3><p>Find the songs that soundtrack the videos.</p><span class="dp-arrow">↗</span></a>
     </div>

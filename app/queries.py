@@ -1488,6 +1488,33 @@ def get_overtime_view(video_id: int):
         }
 
 
+def get_bucket_list_summary(video_id: int):
+    """Return lightweight Bucket List information for the video overview."""
+    sql = text("""
+        SELECT
+            e.id,
+            e.episode_number,
+            e.location,
+            COUNT(t.id) AS task_count
+        FROM bucket_list_episodes e
+        LEFT JOIN bucket_list_tasks t
+            ON t.episode_id = e.id
+        WHERE e.video_id = :video_id
+        GROUP BY
+            e.id,
+            e.episode_number,
+            e.location
+    """)
+
+    with engine.connect() as conn:
+        row = conn.execute(
+            sql,
+            {"video_id": video_id},
+        ).mappings().first()
+
+    return dict(row) if row else None
+
+
 def get_bucket_list_view(video_id: int):
     with engine.connect() as conn:
 

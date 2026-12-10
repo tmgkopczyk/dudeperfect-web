@@ -7,6 +7,7 @@ from app.robots import router as robots_router
 from app.sitemap import router as sitemap_router
 from app.api import api as api_router
 from app.overtime.routes import router as overtime_router
+from app.bucket_list.routes import router as bucket_list_router
 from app.errors import register_error_handlers
 import math
 import os
@@ -849,7 +850,7 @@ def video_detail(
             "video": video,
             "battle": queries.get_battle_summary(video_id),
             "overtime": queries.get_overtime_summary(video_id),
-            "bucket_list": queries.get_bucket_list_view(video_id),
+            "bucket_list": queries.get_bucket_list_summary(video_id),
             "stereotypes": queries.get_stereotypes_view(video_id),
         },
     )
@@ -899,6 +900,7 @@ def battle_detail(
 
 app.include_router(pages)
 app.include_router(overtime_router)
+app.include_router(bucket_list_router)
 app.include_router(api_router)
 app.include_router(robots_router)
 app.include_router(sitemap_router)

@@ -76,12 +76,13 @@
 
       <div class="text-sm text-neutral-500">
         Episode {{ bucket_list.episode_number }}
-        ·
-        {{ bucket_list.tasks | length }}
-        {% if bucket_list.tasks | length == 1 %}
-          task
-        {% else %}
-          tasks
+        {% if bucket_list.task_count %}
+          · {{ bucket_list.task_count }}
+          {% if bucket_list.task_count == 1 %}
+            recorded task
+          {% else %}
+            recorded tasks
+          {% endif %}
         {% endif %}
       </div>
     </div>

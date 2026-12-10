@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}{{ episode.video_title }} - Dude Perfect Fan Archive{% endblock %}
+
+{% block description %}Explore the recorded tasks and details of {{ episode.video_title }}.{% endblock %}
+
+{% block content %}
+
+<section class="space-y-10">
+
+  <a
+    href="{{ url_for('bucket_list_page') }}"
+    class="inline-flex items-center text-sm text-cyan-700 hover:underline"
+  >
+    ← Bucket List Episodes
+  </a>
+
+  <header class="space-y-2">
+
+    <div class="text-sm font-medium uppercase tracking-wide text-neutral-500">
+      Bucket List {{ episode.episode_number }}
+    </div>
+
+    <h1 class="text-3xl font-semibold text-neutral-900">
+      {{ episode.video_title }}
+    </h1>
+
+    {% if episode.published_at %}
+    <div class="text-sm text-neutral-500">
+      {{ episode.published_at.strftime('%B %d, %Y') }}
+    </div>
+    {% endif %}
+
+    {% if episode.location %}
+    <div class="text-sm text-neutral-600">
+      Location: {{ episode.location }}
+    </div>
+    {% endif %}
+
+    {% if episode.notes %}
+    <p class="text-neutral-600">
+      {{ episode.notes }}
+    </p>
+    {% endif %}
+
+  </header>
+
+  <a
+    href="/videos/{{ episode.video_id }}#bucket-list"
+    class="inline-flex items-center rounded-lg border border-neutral-200 px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50"
+  >
+    ← View original video
+  </a>
+
+  {% include "videos/sections/_bucket_list.html" %}
+
+</section>
+
+{% endblock %}

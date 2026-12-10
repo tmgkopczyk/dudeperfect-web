@@ -1,0 +1,69 @@
+<section class="space-y-5">
+
+  <div>
+    <h2 class="text-xl font-medium text-neutral-900">
+      Bucket List Overview
+    </h2>
+  </div>
+
+  <div class="grid grid-cols-2 gap-3">
+
+    <div class="rounded-lg border border-neutral-200 p-4">
+      <div class="text-sm text-neutral-500">
+        Episode
+      </div>
+      <div class="mt-1 text-2xl font-semibold text-neutral-900">
+        {{ bucket_list.episode_number }}
+      </div>
+    </div>
+
+    {% if bucket_list.task_count %}
+    <div class="rounded-lg border border-neutral-200 p-4">
+      <div class="text-sm text-neutral-500">
+        Recorded tasks
+      </div>
+      <div class="mt-1 text-2xl font-semibold text-neutral-900">
+        {{ bucket_list.task_count }}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if bucket_list.location %}
+    <div class="rounded-lg border border-neutral-200 p-4">
+      <div class="text-sm text-neutral-500">
+        Location
+      </div>
+      <div class="mt-1 text-lg font-semibold text-neutral-900">
+        {{ bucket_list.location }}
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+
+  {% if not bucket_list.task_count %}
+  <p class="text-sm text-neutral-500">
+    No Bucket List tasks are currently recorded for this episode.
+  </p>
+  {% endif %}
+
+  <div class="rounded-lg border border-neutral-200 bg-neutral-50 p-4">
+
+    <h3 class="font-semibold text-neutral-900">
+      Explore the episode
+    </h3>
+
+    <p class="mt-1 text-sm text-neutral-500">
+      View the dedicated Bucket List episode and its recorded information.
+    </p>
+
+    <a
+      href="{{ url_for('bucket_list_episode_detail', episode_id=bucket_list.id) }}"
+      class="mt-4 inline-flex items-center rounded-lg bg-[#2EFCE6] px-4 py-2 text-sm font-semibold text-neutral-900 hover:opacity-80"
+    >
+      View full episode details →
+    </a>
+
+  </div>
+
+</section>

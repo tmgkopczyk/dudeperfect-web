@@ -7,7 +7,14 @@
 
     <div class="text-sm text-neutral-500">
       Episode {{ bucket_list.episode_number }}
-      · {{ bucket_list.tasks | length }} tasks
+      {% if bucket_list.tasks %}
+        · {{ bucket_list.tasks | length }}
+        {% if bucket_list.tasks | length == 1 %}
+          recorded task
+        {% else %}
+          recorded tasks
+        {% endif %}
+      {% endif %}
     </div>
   </div>
 
@@ -50,7 +57,7 @@
   {% else %}
 
     <div class="text-neutral-500 italic bg-gray-50 border rounded p-3">
-      Bucket List tasks have not been added for this episode yet.
+      No Bucket List tasks are currently recorded for this episode.
     </div>
 
   {% endif %}

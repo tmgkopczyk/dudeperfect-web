@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Bucket List - Dude Perfect Fan Archive{% endblock %}
+
+{% block description %}Explore Dude Perfect's Bucket List episodes and recorded tasks.{% endblock %}
+
+{% block content %}
+
+<section class="space-y-6">
+
+  <header class="space-y-2">
+    <h1 class="text-3xl font-semibold text-neutral-900">
+      Bucket List
+    </h1>
+
+    <p class="text-neutral-600">
+      Explore Dude Perfect's Bucket List episodes.
+    </p>
+
+    <div class="text-sm text-neutral-500">
+      {{ episodes | length }}
+      {% if episodes | length == 1 %}
+        episode
+      {% else %}
+        episodes
+      {% endif %}
+    </div>
+  </header>
+
+  {% if episodes %}
+
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+
+    {% for episode in episodes %}
+
+    <a
+      href="{{ url_for('bucket_list_episode_detail', episode_id=episode.id) }}"
+      class="group overflow-hidden rounded-lg border border-neutral-200 bg-white hover:border-[#2EFCE6]"
+    >
+
+      {% if episode.youtube_video_id %}
+      <img
+        src="https://i.ytimg.com/vi/{{ episode.youtube_video_id }}/hqdefault.jpg"
+        alt="{{ episode.title }}"
+        loading="lazy"
+        class="aspect-video w-full object-cover"
+      >
+      {% endif %}
+
+      <div class="space-y-2 p-4">
+
+        <div class="text-xs font-medium uppercase tracking-wide text-neutral-500">
+          Episode {{ episode.episode_number }}
+        </div>
+
+        <h2 class="font-semibold text-neutral-900">
+          {{ episode.title }}
+        </h2>
+
+        {% if episode.location %}
+        <div class="text-sm text-neutral-600">
+          {{ episode.location }}
+        </div>
+        {% endif %}
+
+        {% if episode.published_at %}
+        <div class="text-sm text-neutral-500">
+          {{ episode.published_at.strftime('%B %d, %Y') }}
+        </div>
+        {% endif %}
+
+        <div class="text-sm text-neutral-500">
+          {% if episode.task_count %}
+            {{ episode.task_count }}
+            {% if episode.task_count == 1 %}
+              recorded task
+            {% else %}
+              recorded tasks
+            {% endif %}
+          {% else %}
+            No tasks currently recorded
+          {% endif %}
+        </div>
+
+        <div class="pt-2 text-sm font-medium text-cyan-700">
+          View episode →
+        </div>
+
+      </div>
+
+    </a>
+
+    {% endfor %}
+
+  </div>
+
+  {% else %}
+
+  <div class="rounded-lg border border-neutral-200 p-4 text-neutral-500">
+    No Bucket List episodes are currently recorded.
+  </div>
+
+  {% endif %}
+
+</section>
+
+{% endblock %}
