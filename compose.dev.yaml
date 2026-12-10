@@ -1,0 +1,142 @@
+name: dudeperfect-dev
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Required}
+      POSTGRES_DB: ${POSTGRES_DB:?Required}
+      POSTGRES_INITDB_ARGS: "--auth-local=scram-sha-256 --auth-host=scram-sha-256"
+
+      DB_NAME: ${DB_NAME:?Required}
+      DB_USER: ${DB_USER:?Required}
+      DB_PASSWORD: ${DB_PASSWORD:?Required}
+
+      TEST_DB_NAME: ${TEST_DB_NAME:?Required}
+      TEST_DB_USER: ${TEST_DB_USER:?Required}
+      TEST_DB_PASSWORD: ${TEST_DB_PASSWORD:?Required}
+
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./docker/init-dev-db.sh:/docker-entrypoint-initdb.d/10-init-dev-db.sh:ro
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - PGPASSWORD="$${POSTGRES_PASSWORD}" psql -h 127.0.0.1 -U "$${POSTGRES_USER}" -d postgres -w -XAt -c "SELECT 1" >/dev/null
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+    networks:
+      - backend
+
+    shm_size: 128mb
+
+    command:
+      - postgres
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - max_connections=30
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    restart: "no"
+
+    environment:
+      CURRENT_ENVIRONMENT: development
+      SITE_BASE_URL: "http://10.10.10.18:8000"
+
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: ${DB_NAME:?Required}
+      DB_USER: ${DB_USER:?Required}
+      DB_PASSWORD: ${DB_PASSWORD:?Required}
+
+      N8N_WEBHOOK_URL: ""
+      CONTACT_WEBHOOK_SECRET: ""
+      TURNSTILE_SECRET: ""
+      TURNSTILE_SITE_KEY: ""
+
+    volumes:
+      - ./app:/app/app:ro
+
+    ports:
+      - "10.10.10.18:8000:8000"
+
+    command:
+      - uvicorn
+      - app.main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --reload
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    networks:
+      - backend
+      - frontend
+
+  test:
+    profiles:
+      - testing
+
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    environment:
+      CURRENT_ENVIRONMENT: testing
+      SITE_BASE_URL: "http://testserver"
+
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: ${TEST_DB_NAME:?Required}
+      DB_USER: ${TEST_DB_USER:?Required}
+      DB_PASSWORD: ${TEST_DB_PASSWORD:?Required}
+
+      N8N_WEBHOOK_URL: ""
+      CONTACT_WEBHOOK_SECRET: ""
+      TURNSTILE_SECRET: ""
+      TURNSTILE_SITE_KEY: ""
+
+    volumes:
+      - ./app:/app/app:ro
+      - ./tests:/app/tests:ro
+
+    command:
+      - python
+      - -m
+      - pytest
+      - -v
+      - --tb=short
+      - -p
+      - no:cacheprovider
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    networks:
+      - backend
+
+networks:
+  backend:
+    internal: true
+
+  frontend:
+    driver: bridge
+
+volumes:
+  postgres_data:

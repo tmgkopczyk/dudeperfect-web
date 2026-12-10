@@ -9,6 +9,12 @@
   Send a message below.
 </p>
 
+{% if environment != "production" %}
+  <div class="max-w-xl mb-4 rounded border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm text-yellow-800">
+    Contact form preview only. Message delivery is disabled in this environment.
+  </div>
+{% endif %}
+
 {# Optional: show server-side error #}
 {% if error %}
   <div class="max-w-xl mb-4 rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
@@ -60,6 +66,7 @@
     ></textarea>
   </div>
 
+  {% if environment == "production" %}
   <!-- Turnstile -->
   <div class="pt-2">
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
@@ -68,9 +75,12 @@
     <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}"></div>
   </div>
 
+  {% endif %}
+
   <button
     type="submit"
-    class="bg-black text-white px-4 py-2 rounded hover:bg-gray-800"
+    {% if environment != "production" %}disabled{% endif %}
+    class="bg-black text-white px-4 py-2 rounded hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed"
   >
     Send message
   </button>

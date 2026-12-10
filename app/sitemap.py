@@ -1,12 +1,22 @@
 from fastapi import APIRouter, Response
 from sqlalchemy import text
 
-from app.db import engine
+from app.db import ENVIRONMENT, engine
+import os
 from app.queries import list_video_categories
 
 router = APIRouter(include_in_schema=False)
 
-BASE_URL = "https://dudeperfectfanarchive.com"
+DEFAULT_BASE_URLS = {
+    "production": "https://dudeperfectfanarchive.com",
+    "development": "http://10.10.10.18:8000",
+    "testing": "http://testserver",
+}
+
+BASE_URL = os.getenv(
+    "SITE_BASE_URL",
+    DEFAULT_BASE_URLS[ENVIRONMENT],
+).rstrip("/")
 
 
 @router.get("/sitemap.xml")

@@ -11,6 +11,7 @@ from app.bucket_list.routes import router as bucket_list_router
 from app.errors import register_error_handlers
 import math
 import os
+from app.db import ENVIRONMENT
 import requests
 from app import queries
 import re
@@ -28,10 +29,7 @@ app = FastAPI(
 )
 
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
-templates.env.globals["environment"] = os.getenv(
-    "CURRENT_ENVIRONMENT",
-    "development"
-)
+templates.env.globals["environment"] = ENVIRONMENT
 register_error_handlers(app, templates)
 app.mount(
     "/static",
@@ -89,6 +87,12 @@ async def log_requests(request: Request, call_next):
 
     try:
         response = await call_next(request)
+
+        if ENVIRONMENT != "production":
+            response.headers["X-Robots-Tag"] = (
+                "noindex, nofollow, noarchive"
+            )
+
         status_code = response.status_code
     except Exception:
         status_code = 500
@@ -327,6 +331,18 @@ def contact_submit(
     website: str = Form(""),
     cf_turnstile_response: str = Form("", alias="cf-turnstile-response"),
 ):
+    # Never deliver real contact submissions outside production.
+    if ENVIRONMENT != "production":
+        return render(
+            request,
+            "contact.html",
+            {
+                "error": "Contact delivery is disabled in this environment.",
+                "turnstile_site_key": "",
+            },
+            status_code=403,
+        )
+
     # Honeypot: silently accept suspected bot submissions
     if website.strip():
         return render(request, "contact_success.html")

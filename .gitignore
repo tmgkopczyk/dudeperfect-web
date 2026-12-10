@@ -26,3 +26,9 @@ Thumbs.db
 # Allow database schema migrations
 !/migrations/
 !/migrations/*.sql
+
+# Environment configuration and database backups
+.env.*
+!.env.example
+*.dump
+*.backup

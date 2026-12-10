@@ -2,17 +2,14 @@ from pathlib import Path
 
 from fastapi import Request
 from fastapi.templating import Jinja2Templates
-import os
+from app.db import ENVIRONMENT
 
 BASE_DIR = Path(__file__).resolve().parent
 
 templates = Jinja2Templates(
     directory=str(BASE_DIR / "templates")
 )
-templates.env.globals["environment"] = os.getenv(
-    "CURRENT_ENVIRONMENT",
-    "development"
-)
+templates.env.globals["environment"] = ENVIRONMENT
 def render(
     request: Request,
     template: str,
