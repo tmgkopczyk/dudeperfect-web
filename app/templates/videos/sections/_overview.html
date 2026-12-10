@@ -1,3 +1,5 @@
+{% from "macros/battle_outcome.html" import battle_outcome %}
+
 <div>
   <h2 class="text-xl font-medium text-neutral-900">
     Overview
@@ -21,11 +23,9 @@
         Battle
       </div>
 
-      {% if battle.winner %}
-        <div class="text-sm text-neutral-500">
-          Winner: {{ battle.winner }}
-        </div>
-      {% endif %}
+      <div class="text-sm text-neutral-500">
+        {{ battle_outcome(battle, compact=true, show_icon=false) }}
+      </div>
     </div>
 
     <span class="text-neutral-400">→</span>

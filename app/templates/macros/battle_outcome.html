@@ -1,0 +1,70 @@
+{% macro battle_outcome(battle, compact=false, show_icon=true) %}
+
+{% set status = battle.winner_status | default('unknown') %}
+
+{% if status == 'declared' and battle.winner %}
+    {% set label = 'Winner' %}
+    {% set value = battle.winner %}
+    {% set icon = '🏆' %}
+    {% set border_class = 'border-green-200 bg-green-50' %}
+    {% set label_class = 'text-green-600' %}
+    {% set value_class = 'text-green-800' %}
+
+{% elif status == 'tie' %}
+    {% set label = 'Tie' %}
+    {% set value = battle.winner | default('Battle tied', true) %}
+    {% set icon = '🤝' %}
+    {% set border_class = 'border-amber-200 bg-amber-50' %}
+    {% set label_class = 'text-amber-600' %}
+    {% set value_class = 'text-amber-800' %}
+
+{% else %}
+    {% set label = 'Battle outcome' %}
+    {% set icon = '' %}
+    {% set border_class = 'border-neutral-200 bg-neutral-50' %}
+    {% set label_class = 'text-neutral-500' %}
+    {% set value_class = 'text-neutral-700' %}
+
+    {% if status == 'no_overall_winner' %}
+        {% set value = 'No overall winner' %}
+    {% elif status == 'cancelled' %}
+        {% set value = 'Battle cancelled' %}
+    {% else %}
+        {% set value = 'Overall winner unknown' %}
+    {% endif %}
+{% endif %}
+
+{% if compact %}
+    <span>
+        {% if show_icon and icon %}{{ icon }} {% endif %}
+        {% if status in ['declared', 'tie'] and battle.winner %}
+            {{ label }}:
+        {% endif %}
+        {{ value }}
+    </span>
+{% else %}
+    <section class="rounded-lg border {{ border_class }} px-4 py-3">
+
+        <div class="text-xs font-medium uppercase tracking-wide {{ label_class }}">
+            {{ label }}
+        </div>
+
+        <div class="mt-1 text-lg font-semibold {{ value_class }}">
+            {% if show_icon and icon %}{{ icon }} {% endif %}
+            {{ value }}
+        </div>
+
+        {% if status == 'no_overall_winner' %}
+            <p class="mt-1 text-sm text-neutral-500">
+                No overall winner was declared for this battle.
+            </p>
+        {% elif status == 'unknown' %}
+            <p class="mt-1 text-sm text-neutral-500">
+                The overall outcome has not yet been documented.
+            </p>
+        {% endif %}
+
+    </section>
+{% endif %}
+
+{% endmacro %}

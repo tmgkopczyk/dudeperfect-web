@@ -1,3 +1,5 @@
+{% from "macros/battle_outcome.html" import battle_outcome %}
+
 <section class="space-y-5">
 
   <div>
@@ -12,17 +14,7 @@
     {% endif %}
   </div>
 
-  {% if battle.winner %}
-  <div class="rounded-lg border border-green-200 bg-green-50 px-4 py-3">
-    <div class="text-xs font-medium uppercase tracking-wide text-green-600">
-      Winner
-    </div>
-
-    <div class="mt-1 text-lg font-semibold text-green-800">
-      🏆 {{ battle.winner }}
-    </div>
-  </div>
-  {% endif %}
+  {{ battle_outcome(battle) }}
 
   <div class="grid grid-cols-2 gap-3">
 
@@ -55,7 +47,7 @@
 
     <p class="mt-1 text-sm text-neutral-500">
       View competitors, rules, round-by-round results,
-      performance statistics and final standings.
+      performance statistics{% if battle.winner_status == 'no_overall_winner' %}.{% else %} and final standings.{% endif %}
     </p>
 
     <a

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "macros/battle_outcome.html" import battle_outcome %}
 
 {% block title %}{{ video.title }} - Battle - Dude Perfect{% endblock %}
 {% block description %}Battle competitors, rounds, rules, and results for {{ video.title }}.{% endblock %}
@@ -44,19 +45,7 @@
   </header>
 
   <!-- Winner -->
-  {% if battle.winner %}
-  <section class="rounded-lg border border-green-200 bg-green-50 px-4 py-3">
-
-    <div class="text-xs font-medium uppercase tracking-wide text-green-600">
-      Winner
-    </div>
-
-    <div class="mt-1 text-lg font-semibold text-green-800">
-      🏆 {{ battle.winner }}
-    </div>
-
-  </section>
-  {% endif %}
+  {{ battle_outcome(battle) }}
 
   <!-- Battle Information -->
   {% if battle.description or battle.rules or battle.notes %}

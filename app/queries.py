@@ -2,6 +2,24 @@ from collections import defaultdict, Counter
 from sqlalchemy import text
 from app.db import engine
 
+def resolve_battle_winner(
+    winner_status: str,
+    calculated_winner: str | None,
+    stored_winner: str | None,
+) -> str | None:
+    """Resolve the displayed winner using the overall outcome."""
+
+    stored_winner = (stored_winner or "").strip() or None
+
+    if winner_status == "declared":
+        return calculated_winner or stored_winner
+
+    if winner_status == "tie":
+        return stored_winner or calculated_winner
+
+    return None
+
+
 def get_battle_summary(video_id: int):
     """Return lightweight battle information for the video overview."""
 
@@ -10,6 +28,8 @@ def get_battle_summary(video_id: int):
             b.id,
             v.title,
             b.description,
+            b.winner_status,
+            b.winner AS stored_winner,
 
             (
                 SELECT COUNT(DISTINCT bp.player_id)
@@ -69,7 +89,18 @@ def get_battle_summary(video_id: int):
             {"video_id": video_id}
         ).mappings().first()
 
-        return dict(row) if row else None
+        if not row:
+            return None
+
+        result = dict(row)
+
+        result["winner"] = resolve_battle_winner(
+            result["winner_status"],
+            result["winner"],
+            result.pop("stored_winner"),
+        )
+
+        return result
 
 
 def get_battle_view(video_id: int):
@@ -85,6 +116,8 @@ def get_battle_view(video_id: int):
                     b.description,
                     b.rules,
                     b.notes,
+                    b.winner AS stored_winner,
+                    b.winner_status,
                     v.id AS video_id,
                     v.title
                 FROM battles b
@@ -540,7 +573,15 @@ def get_battle_view(video_id: int):
 
                 winner_parts.append(team_name)
 
-        winner = ", ".join(winner_parts) if winner_parts else None
+        calculated_winner = (
+            ", ".join(winner_parts) if winner_parts else None
+        )
+
+        winner = resolve_battle_winner(
+            battle_row["winner_status"],
+            calculated_winner,
+            battle_row["stored_winner"],
+        )
 
     # =========================
     # 5️⃣ Shape data for template
@@ -550,6 +591,7 @@ def get_battle_view(video_id: int):
         "id": battle_row["battle_id"],
         "title": battle_row["title"],
         "winner": winner,
+        "winner_status": battle_row["winner_status"],
         "format": "standard",
         "description": battle_row["description"],
         "rules": battle_row["rules"],
@@ -563,6 +605,7 @@ def get_battles():
     sql = text("""
         SELECT
             b.id AS battle_id,
+            b.winner_status,
             b.video_id,
             b.winner,
             b.description,
