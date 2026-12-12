@@ -22,3 +22,6 @@ __pycache__
 *.sql
 
 !migrations/*.sql
+
+# Local database backups
+backups/

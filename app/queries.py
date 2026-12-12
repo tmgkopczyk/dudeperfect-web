@@ -2359,7 +2359,7 @@ def search_artists(query: str, limit: int | None = 50):
         for row in rows
     ]
 
-def search_videos(query: str, limit: int | None = 50):
+def search_videos(query: str, limit: int | None = 50, channel_id: int | None = None):
     sql = text("""
         SELECT
           v.id,
@@ -2370,6 +2370,7 @@ def search_videos(query: str, limit: int | None = 50):
         FROM videos v
         LEFT JOIN video_songs vs ON vs.video_id = v.id
         WHERE v.availability_status = 'Public'
+          AND (CAST(:channel_id AS integer) IS NULL OR v.channel_id = :channel_id)
           AND unaccent(lower(v.title))
               LIKE unaccent(lower(:q))
         GROUP BY v.id
@@ -2382,7 +2383,8 @@ def search_videos(query: str, limit: int | None = 50):
             sql,
             {
                 "q": f"%{query}%",
-                "limit": limit
+                "limit": limit,
+                "channel_id": channel_id
             }
         ).mappings().all()
 
@@ -2538,6 +2540,8 @@ def get_video_detail_page(video_id: int):
     sql = text("""
         SELECT
             v.id                      AS video_id,
+            v.channel_id              AS channel_id,
+            yc.title                  AS channel_title,
             v.title                   AS video_title,
             v.youtube_video_id        AS youtube_video_id,
             v.published_at            AS published_at,
@@ -2556,6 +2560,7 @@ def get_video_detail_page(video_id: int):
             a.id                      AS artist_id
 
         FROM videos v
+        LEFT JOIN youtube_channels yc ON yc.id = v.channel_id
 
         LEFT JOIN video_songs vs
             ON vs.video_id = v.id
@@ -2611,6 +2616,8 @@ def get_video_detail_page(video_id: int):
 
     video = {
         "id": rows[0]["video_id"],
+        "channel_id": rows[0]["channel_id"],
+        "channel_title": rows[0]["channel_title"],
         "title": rows[0]["video_title"],
         "youtube_video_id": rows[0]["youtube_video_id"],
         "published_at": rows[0]["published_at"],
@@ -2759,6 +2766,7 @@ def get_videos(limit: int | None = 50, offset: int = 0):
         LEFT JOIN video_songs vs
             ON vs.video_id = v.id
         WHERE v.availability_status = 'Public'
+          AND v.channel_id = 1
         GROUP BY v.id
         ORDER BY v.published_at DESC
         LIMIT :limit
@@ -2782,6 +2790,7 @@ def get_video_count():
         SELECT COUNT(*)
         FROM videos
         WHERE availability_status = 'Public'
+          AND channel_id = 1
     """)
 
     with engine.connect() as conn:

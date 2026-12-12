@@ -762,7 +762,7 @@ def videos_page(
         page = 1
 
     if q:
-        results = queries.search_videos(q)
+        results = queries.search_videos(q, channel_id=1)
         videos = None
         total_pages = None
     else:
@@ -864,6 +864,7 @@ def video_detail(
         "videos/video_detail.html",
         {
             "video": video,
+            "channel_theme": "almost-athletes" if video.get("channel_id") == 2 else "dude-perfect",
             "battle": queries.get_battle_summary(video_id),
             "overtime": queries.get_overtime_summary(video_id),
             "bucket_list": queries.get_bucket_list_summary(video_id),

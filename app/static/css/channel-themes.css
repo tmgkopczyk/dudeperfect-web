@@ -1,0 +1,30 @@
+/* Main-channel styling remains in the original Tailwind templates. */
+body[data-channel-theme="almost-athletes"] {
+  --channel-yellow: #f5f54c;
+  --channel-ink: #171810;
+  --channel-paper: #fffff0;
+  --channel-panel: #25261f;
+  --channel-muted: #c5c7c2;
+  --channel-line: #45463c;
+  background-color: var(--channel-ink);
+  color: var(--channel-paper);
+}
+[data-channel-theme="almost-athletes"] > header { border-bottom: 4px solid var(--channel-yellow); }
+[data-channel-theme="almost-athletes"] > header [class~="text-[#2EFCE6]"],
+[data-channel-theme="almost-athletes"] .channel-video .channel-label,
+[data-channel-theme="almost-athletes"] .channel-video [class~="text-[#2EFCE6]"],
+[data-channel-theme="almost-athletes"] [class*="hover:text-[#2EFCE6]"]:hover,
+[data-channel-theme="almost-athletes"] [class*="hover:text-[#22D3C5]"]:hover { color: var(--channel-yellow); }
+[data-channel-theme="almost-athletes"] [class~="border-[#2EFCE6]"],
+[data-channel-theme="almost-athletes"] [class*="hover:border-[#2EFCE6]"]:hover { border-color: var(--channel-yellow); }
+[data-channel-theme="almost-athletes"] .channel-video [class~="text-neutral-900"] { color: var(--channel-paper); }
+[data-channel-theme="almost-athletes"] .channel-video [class~="text-neutral-500"],
+[data-channel-theme="almost-athletes"] .channel-video [class~="text-neutral-600"] { color: var(--channel-muted); }
+[data-channel-theme="almost-athletes"] .channel-video [class~="bg-neutral-50"],
+[data-channel-theme="almost-athletes"] .channel-video [class~="bg-gray-50"],
+[data-channel-theme="almost-athletes"] .channel-video [class~="bg-white"] { background-color: var(--channel-panel); }
+[data-channel-theme="almost-athletes"] .channel-video [class~="border-neutral-200"],
+[data-channel-theme="almost-athletes"] .channel-video [class~="border-gray-200"] { border-color: var(--channel-line); }
+[data-channel-theme="almost-athletes"] > footer { background: var(--channel-panel); color: var(--channel-muted); border-color: var(--channel-line); }
+[data-channel-theme="almost-athletes"] > footer .text-gray-500 { color: var(--channel-muted); }
+[data-channel-theme="almost-athletes"] > footer a:hover { color: var(--channel-yellow); }

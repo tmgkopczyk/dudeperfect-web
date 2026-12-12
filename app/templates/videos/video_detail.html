@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 
-{% block title %}{{ video.title }} - Dude Perfect{% endblock %}
+{% block title %}{{ video.title }} - {{ video.channel_title or "Dude Perfect" }}{% endblock %}
 {% block description %}Songs used in {{ video.title }} and detailed breakdown of segments.{% endblock %}
 
 {% block content %}
 
-<section class="space-y-6">
+<section class="space-y-6 channel-video">
 
   <!-- Back -->
   <button
@@ -30,6 +30,9 @@
 
   <!-- Title -->
   <header class="space-y-1">
+    {% if video.channel_id and video.channel_id != 1 %}
+    <p class="channel-label text-sm font-bold uppercase tracking-wide">{{ video.channel_title }}</p>
+    {% endif %}
 
     <h1 class="text-3xl font-semibold text-neutral-900">
       {{ video.title }}
@@ -208,6 +211,7 @@
       {% endif %}
 
       <!-- Songs -->
+      {% if video.channel_id != 2 or video.songs %}
       <button
         type="button"
         id="tab-songs"
@@ -216,6 +220,7 @@
       >
         Songs
       </button>
+      {% endif %}
 
     </nav>
 
@@ -276,12 +281,14 @@
 
 
   <!-- Songs -->
+  {% if video.channel_id != 2 or video.songs %}
   <div
     id="tab-content-songs"
     class="tab-content hidden space-y-6"
   >
     {% include "videos/sections/_songs.html" %}
   </div>
+  {% endif %}
 
 </section>
 

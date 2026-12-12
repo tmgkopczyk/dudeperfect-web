@@ -111,7 +111,7 @@ def api_videos(
     q = q.strip()
 
     if q:
-        items = queries.search_videos(q, limit=limit)
+        items = queries.search_videos(q, limit=limit, channel_id=1)
     else:
         items = queries.get_videos(limit=limit)
 

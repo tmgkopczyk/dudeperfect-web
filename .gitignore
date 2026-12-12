@@ -32,3 +32,6 @@ Thumbs.db
 !.env.example
 *.dump
 *.backup
+
+# Local database backups
+/backups/
