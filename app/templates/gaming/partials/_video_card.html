@@ -1,0 +1,43 @@
+<a href="{{ url_for('video_detail', video_id=video.id) }}"
+   class="block bg-neutral-50 border border-neutral-200
+          rounded-xl overflow-hidden shadow-md
+          hover:shadow-xl transition">
+
+  {% if video.youtube_video_id %}
+  <img
+    src="https://i.ytimg.com/vi/{{ video.youtube_video_id }}/hqdefault.jpg"
+    alt="{{ video.title }}"
+    loading="lazy"
+    class="w-full aspect-video object-cover"
+  >
+  {% endif %}
+
+  <div class="p-4 space-y-2">
+
+    <h3 class="font-semibold text-lg text-[#2EFCE6]">
+      {{ video.title }}
+    </h3>
+
+    {% if video.published_at %}
+    <p class="text-sm text-neutral-500">
+      {{ video.published_at.strftime("%B %d, %Y") }}
+    </p>
+    {% endif %}
+
+    {% if video.duration_seconds is not none %}
+      {% set hours = video.duration_seconds // 3600 %}
+      {% set minutes = (video.duration_seconds % 3600) // 60 %}
+      {% set seconds = video.duration_seconds % 60 %}
+
+      <p class="text-sm text-neutral-500">
+        {% if hours %}
+          {{ hours }}h {{ minutes }}m {{ seconds }}s
+        {% else %}
+          {{ minutes }}m {{ seconds }}s
+        {% endif %}
+      </p>
+    {% endif %}
+
+  </div>
+
+</a>

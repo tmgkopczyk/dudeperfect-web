@@ -139,3 +139,127 @@ body[data-channel-theme="almost-athletes"] {
 ) {
   color: var(--channel-paper);
 }
+
+/* =========================================================
+   Dude Perfect Gaming — purple and electric cyan
+   ========================================================= */
+
+body[data-channel-theme="dude-perfect-gaming"] {
+  --channel-cyan: #00f5f5;
+  --channel-violet: #8b5cf6;
+  --channel-background: #160d30;
+  --channel-ink: #090711;
+  --channel-paper: #ffffff;
+  --channel-panel: #241640;
+  --channel-muted: #c4b5dd;
+  --channel-line: #483466;
+
+  background-color: var(--channel-background);
+  color: var(--channel-paper);
+}
+
+/* Header */
+
+[data-channel-theme="dude-perfect-gaming"] > header {
+  background-color: var(--channel-ink);
+  color: var(--channel-paper);
+  border-bottom: 4px solid var(--channel-cyan);
+}
+
+[data-channel-theme="dude-perfect-gaming"] > header
+[class~="text-[#2EFCE6]"] {
+  color: var(--channel-cyan);
+}
+
+[data-channel-theme="dude-perfect-gaming"] > header
+[class*="hover:text-[#2EFCE6]"]:hover,
+[data-channel-theme="dude-perfect-gaming"] > header
+[class*="hover:text-[#22D3C5]"]:hover {
+  color: var(--channel-cyan);
+}
+
+/* Video content */
+
+[data-channel-theme="dude-perfect-gaming"] .channel-video {
+  background-color: transparent;
+  color: var(--channel-paper);
+}
+
+/* Channel labels and links */
+
+[data-channel-theme="dude-perfect-gaming"] .channel-video
+.channel-label,
+[data-channel-theme="dude-perfect-gaming"] .channel-video
+[class~="text-[#2EFCE6]"] {
+  color: var(--channel-cyan);
+}
+
+[data-channel-theme="dude-perfect-gaming"] .channel-video
+[class*="hover:text-[#2EFCE6]"]:hover,
+[data-channel-theme="dude-perfect-gaming"] .channel-video
+[class*="hover:text-[#22D3C5]"]:hover {
+  color: var(--channel-cyan);
+}
+
+/* Primary text */
+
+[data-channel-theme="dude-perfect-gaming"] .channel-video
+[class~="text-neutral-900"] {
+  color: var(--channel-paper);
+}
+
+/* Secondary text */
+
+[data-channel-theme="dude-perfect-gaming"] .channel-video
+[class~="text-neutral-500"],
+[data-channel-theme="dude-perfect-gaming"] .channel-video
+[class~="text-neutral-600"] {
+  color: var(--channel-muted);
+}
+
+/* Active tabs and accent borders */
+
+[data-channel-theme="dude-perfect-gaming"]
+[class~="border-[#2EFCE6]"],
+[data-channel-theme="dude-perfect-gaming"]
+[class*="hover:border-[#2EFCE6]"]:hover {
+  border-color: var(--channel-cyan);
+}
+
+/* Archive information panels */
+
+[data-channel-theme="dude-perfect-gaming"] .channel-video :is(
+  [class~="bg-neutral-50"],
+  [class~="bg-gray-50"],
+  [class~="bg-white"]
+) {
+  background-color: var(--channel-panel);
+  color: var(--channel-paper);
+  border-radius: 8px;
+}
+
+/* Panel borders */
+
+[data-channel-theme="dude-perfect-gaming"] .channel-video
+[class~="border-neutral-200"],
+[data-channel-theme="dude-perfect-gaming"] .channel-video
+[class~="border-gray-200"] {
+  border-color: var(--channel-line);
+}
+
+/* Footer */
+
+[data-channel-theme="dude-perfect-gaming"] > footer {
+  background-color: var(--channel-ink);
+  color: var(--channel-paper);
+  border-color: var(--channel-line);
+}
+
+[data-channel-theme="dude-perfect-gaming"] > footer
+.text-gray-500 {
+  color: var(--channel-muted);
+}
+
+[data-channel-theme="dude-perfect-gaming"] > footer a:hover {
+  color: var(--channel-cyan);
+}

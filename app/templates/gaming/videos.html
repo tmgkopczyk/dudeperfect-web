@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Gaming Videos - Dude Perfect Fan Archive{% endblock %}
+
+{% block description %}Browse and search the Dude Perfect Gaming video archive.{% endblock %}
+
+{% block content %}
+
+<section class="channel-video space-y-6">
+
+  <div class="space-y-2">
+
+    <h1 class="text-3xl font-bold">
+      Gaming Videos
+    </h1>
+
+    <p class="text-neutral-500">
+      Browse the Dude Perfect Gaming archive.
+    </p>
+
+  </div>
+
+  <!-- Search -->
+
+  <form
+    action="{{ url_for('gaming_videos_page') }}"
+    method="get"
+    class="flex flex-col sm:flex-row gap-2 sm:items-center"
+  >
+
+    <input
+      type="search"
+      name="q"
+      value="{{ query or '' }}"
+      placeholder="Search Gaming videos"
+      aria-label="Search Gaming videos"
+      class="bg-neutral-50 border border-neutral-200
+             rounded px-3 py-2 w-full sm:w-80
+             focus:outline-none focus:ring-2
+             focus:ring-[#2EFCE6]"
+    >
+
+    <button
+      type="submit"
+      class="bg-[#1F1F1F] text-white px-4 py-2
+             rounded hover:text-[#2EFCE6]"
+    >
+      Search
+    </button>
+
+    {% if query %}
+    <a
+      href="{{ url_for('gaming_videos_page') }}"
+      class="px-4 py-2 text-[#2EFCE6] hover:underline"
+    >
+      Clear
+    </a>
+    {% endif %}
+
+  </form>
+
+  <!-- Results count -->
+
+  <div class="flex flex-wrap justify-between gap-2 text-sm text-neutral-500">
+
+    <span>
+      {{ total }} video{{ '' if total == 1 else 's' }}
+      {% if query %}
+        matching "{{ query }}"
+      {% endif %}
+    </span>
+
+    {% if total %}
+    <span>
+      Page {{ page }} of {{ total_pages }}
+    </span>
+    {% endif %}
+
+  </div>
+
+  <!-- Video catalogue -->
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+    {% for video in videos %}
+
+      {% include "gaming/partials/_video_card.html" %}
+
+    {% else %}
+
+      <p class="text-neutral-500">
+        {% if query %}
+          No Gaming videos matched "{{ query }}".
+        {% else %}
+          No Gaming videos are currently available.
+        {% endif %}
+      </p>
+
+    {% endfor %}
+
+  </div>
+
+  <!-- Pagination -->
+
+  {% if total_pages > 1 %}
+
+  <div class="flex items-center justify-between gap-4 pt-6">
+
+    {% if page > 1 %}
+    <a
+      href="{{ url_for('gaming_videos_page') }}?page={{ page - 1 }}{% if query %}&amp;q={{ query | urlencode }}{% endif %}"
+      class="px-4 py-2 border border-neutral-200
+             rounded text-[#2EFCE6]"
+    >
+      ← Previous
+    </a>
+    {% else %}
+      <span></span>
+    {% endif %}
+
+    <span class="text-sm text-neutral-500">
+      Page {{ page }} of {{ total_pages }}
+    </span>
+
+    {% if page < total_pages %}
+    <a
+      href="{{ url_for('gaming_videos_page') }}?page={{ page + 1 }}{% if query %}&amp;q={{ query | urlencode }}{% endif %}"
+      class="px-4 py-2 border border-neutral-200
+             rounded text-[#2EFCE6]"
+    >
+      Next →
+    </a>
+    {% else %}
+      <span></span>
+    {% endif %}
+
+  </div>
+
+  {% endif %}
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Dude Perfect Gaming - Dude Perfect Fan Archive{% endblock %}
+
+{% block description %}Explore Dude Perfect Gaming videos and gaming adventures.{% endblock %}
+
+{% block content %}
+
+<section class="channel-video space-y-8">
+
+  <div class="space-y-2">
+
+    <p class="text-sm font-bold uppercase tracking-widest text-[#2EFCE6]">
+      Dude Perfect Fan Archive
+    </p>
+
+    <h1 class="text-4xl font-bold">
+      Dude Perfect Gaming
+    </h1>
+
+    <p class="text-neutral-500">
+      Explore the Dude Perfect Gaming video archive.
+    </p>
+
+  </div>
+
+  <!-- Channel statistics -->
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+    <div class="bg-neutral-50 border border-neutral-200 rounded-xl p-6">
+      <div class="text-sm text-neutral-500">
+        Archived videos
+      </div>
+      <div class="text-3xl font-bold text-[#2EFCE6]">
+        {{ stats.video_count }}
+      </div>
+    </div>
+
+    <div class="bg-neutral-50 border border-neutral-200 rounded-xl p-6">
+      <div class="text-sm text-neutral-500">
+        First archived upload
+      </div>
+      <div class="text-3xl font-bold text-[#2EFCE6]">
+        {{ stats.first_published_at.year if stats.first_published_at else '—' }}
+      </div>
+    </div>
+
+    <div class="bg-neutral-50 border border-neutral-200 rounded-xl p-6">
+      <div class="text-sm text-neutral-500">
+        Latest archived upload
+      </div>
+      <div class="text-3xl font-bold text-[#2EFCE6]">
+        {{ stats.latest_published_at.year if stats.latest_published_at else '—' }}
+      </div>
+    </div>
+
+    <div class="bg-neutral-50 border border-neutral-200 rounded-xl p-6">
+      <div class="text-sm text-neutral-500">
+        Total watch time
+      </div>
+      <div class="text-3xl font-bold text-[#2EFCE6]">
+        {{ stats.total_duration_seconds // 3600 }}h
+        {{ (stats.total_duration_seconds % 3600) // 60 }}m
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Latest videos -->
+
+  <div class="flex items-center justify-between gap-4">
+
+    <h2 class="text-2xl font-bold">
+      Latest Videos
+    </h2>
+
+    <a href="{{ url_for('gaming_videos_page') }}"
+       class="font-semibold text-[#2EFCE6] hover:underline">
+      View all videos →
+    </a>
+
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+    {% for video in latest_videos %}
+
+      {% include "gaming/partials/_video_card.html" %}
+
+    {% else %}
+
+      <p>No Gaming videos are currently available.</p>
+
+    {% endfor %}
+
+  </div>
+
+</section>
+
+{% endblock %}

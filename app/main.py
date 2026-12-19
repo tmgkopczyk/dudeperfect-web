@@ -8,6 +8,7 @@ from app.sitemap import router as sitemap_router
 from app.api import api as api_router
 from app.overtime.routes import router as overtime_router
 from app.bucket_list.routes import router as bucket_list_router
+from app.gaming.routes import router as gaming_router
 from app.errors import register_error_handlers
 import math
 import os
@@ -863,6 +864,14 @@ def category_detail(
     )
 
 
+CHANNEL_THEMES = {
+    1: "dude-perfect",
+    2: "almost-athletes",
+    3: "dude-perfect-gaming",
+    4: "dude-perfect",
+}
+
+
 @pages.get("/videos/{video_id}", response_class=HTMLResponse)
 def video_detail(
     request: Request,
@@ -878,7 +887,10 @@ def video_detail(
         "videos/video_detail.html",
         {
             "video": video,
-            "channel_theme": "almost-athletes" if video.get("channel_id") == 2 else "dude-perfect",
+            "channel_theme": CHANNEL_THEMES.get(
+                video.get("channel_id"),
+                "dude-perfect",
+            ),
             "almost_athletes_hosts": (
                 queries.get_almost_athletes_hosts(video_id)
                 if video.get("channel_id") == 2
@@ -942,6 +954,7 @@ def battle_detail(
 app.include_router(pages)
 app.include_router(overtime_router)
 app.include_router(bucket_list_router)
+app.include_router(gaming_router)
 app.include_router(api_router)
 app.include_router(robots_router)
 app.include_router(sitemap_router)
