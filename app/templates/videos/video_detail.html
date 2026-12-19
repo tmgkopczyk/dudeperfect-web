@@ -234,7 +234,7 @@
       {% endif %}
 
       <!-- Songs -->
-      {% if video.channel_id != 2 or video.songs %}
+      {% if video.songs %}
       <button
         type="button"
         id="tab-songs"
@@ -323,7 +323,7 @@
 
 
   <!-- Songs -->
-  {% if video.channel_id != 2 or video.songs %}
+  {% if video.songs %}
   <div
     id="tab-content-songs"
     class="tab-content hidden space-y-6"
