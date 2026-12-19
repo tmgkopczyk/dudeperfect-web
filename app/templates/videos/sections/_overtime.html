@@ -25,6 +25,8 @@
         {% set normalized = "top_list" %}
       {% elif normalized in ["get_crafty", "get_un_crafty"] %}
         {% set normalized = "get_crafty" %}
+      {% elif normalized in ["wheel_unfortunate", "wheel_fortunate"] %}
+        {% set normalized = "wheel_unfortunate" %}
       {% endif %}
 
       {% set template_path = "videos/overtime/_" ~ normalized ~ ".html" %}

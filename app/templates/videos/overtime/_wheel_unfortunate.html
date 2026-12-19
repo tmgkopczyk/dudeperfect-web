@@ -11,10 +11,25 @@
 
             <div>
                 <strong>Selected:</strong>
-                {{ event.selected_player }}
+                {{ event.selected_player or event.selected_character }}
+                {% if event.selected_player and event.selected_character %}
+                    as {{ event.selected_character }}
+                {% endif %}
             </div>
 
-            {% if event.host_name %}
+            {% if event.hosts %}
+            <div>
+                <strong>Host{% if event.hosts | length > 1 %}s{% endif %}:</strong>
+                {% for host in event.hosts %}
+                    {%- if host.player and host.character -%}
+                        {{ host.player }} as {{ host.character }}
+                    {%- else -%}
+                        {{ host.player or host.character }}
+                    {%- endif -%}
+                    {%- if not loop.last %}, {% endif %}
+                {% endfor %}
+            </div>
+            {% elif event.host_name %}
             <div>
                 <strong>Host:</strong>
                 {{ event.host_name }}

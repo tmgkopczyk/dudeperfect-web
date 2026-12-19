@@ -821,23 +821,43 @@ def get_overtime_view(video_id: int):
             elif canonical_type in ("Wheel Unfortunate", "Wheel Fortunate"):
 
                 events = conn.execute(
-                text("""
-                    SELECT
-                        w.id,
-                        sp.name AS selected_player,
-                        hp.name AS host_name,
-                        w.mechanism,
-                        w.outcome_type,
-                        w.outcome_text
-                    FROM overtime_wheel_events w
-                    LEFT JOIN players sp
-                    ON sp.id = w.selected_player_id
-                    LEFT JOIN players hp
-                    ON hp.id = w.host_id
-                    WHERE w.segment_id = :segment_id
-                    ORDER BY w.id
-                """),
-                {"segment_id": segment_id}
+                    text("""
+                        SELECT
+                            w.id,
+                            sp.name  AS selected_player,
+                            sc.name  AS selected_character,
+                            hp.name  AS host_name,
+                            w.mechanism,
+                            w.outcome_type,
+                            w.outcome_text,
+                            w.notes,
+                            COALESCE(h.hosts, '[]'::json) AS hosts
+                        FROM overtime_wheel_events w
+                        LEFT JOIN players sp
+                            ON sp.id = w.selected_player_id
+                        LEFT JOIN player_characters sc
+                            ON sc.id = w.selected_character_id
+                        LEFT JOIN players hp
+                            ON hp.id = w.host_id
+                        LEFT JOIN LATERAL (
+                            SELECT json_agg(
+                                       json_build_object(
+                                           'player', hpl.name,
+                                           'character', hc.name,
+                                           'verified', wh.verified
+                                       ) ORDER BY wh.id
+                                   ) AS hosts
+                            FROM overtime_wheel_hosts wh
+                            LEFT JOIN players hpl
+                                ON hpl.id = wh.player_id
+                            LEFT JOIN player_characters hc
+                                ON hc.id = wh.character_id
+                            WHERE wh.wheel_event_id = w.id
+                        ) h ON true
+                        WHERE w.segment_id = :segment_id
+                        ORDER BY w.id
+                    """),
+                    {"segment_id": segment_id}
                 ).mappings().all()
 
                 formatted_segments.append({
