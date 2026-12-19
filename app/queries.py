@@ -929,7 +929,61 @@ def get_overtime_view(video_id: int):
                     "event": dict(event) if event else None,
                     "participants": [dict(p) for p in participants]
                 })
-            
+
+            # =========================
+            # 🕵️ I SPY TY
+            # =========================
+            elif canonical_type == "I Spy Ty":
+
+                event = conn.execute(
+                    text("""
+                        SELECT
+                            e.id,
+                            e.location,
+                            e.disguise,
+                            pc.name AS character_name,
+                            e.reward,
+                            e.notes
+                        FROM overtime_i_spy_ty_events e
+                        LEFT JOIN player_characters pc
+                            ON pc.id = e.character_id
+                        WHERE e.segment_id = :segment_id
+                    """),
+                    {"segment_id": segment_id}
+                ).mappings().first()
+
+                participants = []
+
+                if event:
+                    participants = conn.execute(
+                        text("""
+                            SELECT
+                                p.name AS player_name,
+                                ip.role,
+                                ip.found_ty,
+                                ip.find_order,
+                                ip.received_reward,
+                                ip.notes
+                            FROM overtime_i_spy_ty_participants ip
+                            JOIN players p
+                                ON p.id = ip.player_id
+                            WHERE ip.event_id = :event_id
+                            ORDER BY
+                                (ip.role = 'hider') DESC,
+                                ip.find_order NULLS LAST,
+                                ip.found_ty DESC NULLS LAST,
+                                p.name
+                        """),
+                        {"event_id": event["id"]}
+                    ).mappings().all()
+
+                formatted_segments.append({
+                    "segment_id": segment_id,
+                    "segment_type": raw_type,
+                    "event": dict(event) if event else None,
+                    "participants": [dict(p) for p in participants]
+                })
+
             # =========================
             # 🎮 DEFAULT / PARTICIPANT SEGMENTS
             # =========================
