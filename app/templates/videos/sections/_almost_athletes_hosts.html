@@ -1,0 +1,88 @@
+<div>
+  <h2 class="text-2xl font-bold">
+    Episode hosts
+  </h2>
+
+  <p class="mt-1 text-sm text-black/80">
+    {{ almost_athletes_hosts | length }}
+    recorded {{ "host" if almost_athletes_hosts | length == 1 else "hosts" }}
+  </p>
+</div>
+
+{% if almost_athletes_hosts %}
+
+<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+
+  {% for host in almost_athletes_hosts %}
+
+  <div
+    id="host-{{ host.player_id }}"
+    class="rounded-xl bg-[#171717] text-white p-5
+           flex flex-col items-center text-center gap-3"
+  >
+
+    {% if host.image_url %}
+      <img
+        src="{{ host.image_url }}"
+        alt="{{ host.full_name or host.name }}"
+        class="w-24 h-24 rounded-full object-cover"
+        loading="lazy"
+      >
+    {% else %}
+      <div class="w-24 h-24 rounded-full bg-neutral-800
+                  flex items-center justify-center
+                  text-3xl font-bold text-[#FFD600]">
+        {{ host.name[:1] | upper }}
+      </div>
+    {% endif %}
+
+    <div>
+      {% if host.slug %}
+        <a
+          href="{{ url_for('player_page', slug=host.slug) }}"
+          class="font-semibold text-[#FFD600] hover:underline"
+        >
+          {{ host.full_name or host.name }}
+        </a>
+      {% else %}
+        <span class="font-semibold text-[#FFD600]">
+          {{ host.full_name or host.name }}
+        </span>
+      {% endif %}
+
+      <p class="text-sm text-gray-300">
+        Host
+      </p>
+    </div>
+
+    {% if not host.verified %}
+      <span class="text-xs text-gray-400">
+        Pending verification
+      </span>
+    {% endif %}
+
+  </div>
+
+  {% endfor %}
+
+</div>
+
+{% if almost_athletes_hosts | selectattr('verified', 'equalto', false) | list %}
+<p class="text-xs text-black/70">
+  Host assignments are preliminary and may be incomplete.
+</p>
+{% endif %}
+
+{% else %}
+
+<div class="rounded-xl bg-[#171717] text-white p-6">
+  <h3 class="font-semibold">
+    Host information pending
+  </h3>
+
+  <p class="mt-2 text-sm text-gray-400">
+    The hosts of this episode have not yet been identified.
+  </p>
+</div>
+
+{% endif %}

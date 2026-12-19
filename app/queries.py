@@ -3802,3 +3802,129 @@ def get_latest_video():
                 LIMIT 1
             """)
         ).mappings().first()
+
+
+def get_almost_athletes_episodes():
+    """Return public Almost Athletes videos with available episode metadata."""
+
+    sql = text("""
+        SELECT
+            v.id,
+            v.title,
+            v.youtube_video_id,
+            v.published_at,
+            v.duration_seconds,
+            e.id AS episode_id,
+            e.episode_number,
+            e.episode_type,
+
+            (
+                SELECT COUNT(*)
+                FROM almost_athletes_episode_chapters c
+                WHERE c.episode_id = e.id
+            ) AS chapter_count,
+
+            (
+                SELECT COUNT(*)
+                FROM almost_athletes_episode_hosts h
+                WHERE h.episode_id = e.id
+            ) AS host_count,
+
+            (
+                SELECT COUNT(*)
+                FROM almost_athletes_episode_guests g
+                WHERE g.episode_id = e.id
+            ) AS guest_count
+
+        FROM videos v
+
+        LEFT JOIN almost_athletes_episodes e
+            ON e.video_id = v.id
+
+        WHERE v.channel_id = 2
+          AND v.availability_status = 'Public'
+
+        ORDER BY
+            v.published_at DESC NULLS LAST,
+            v.id DESC
+    """)
+
+    with engine.connect() as conn:
+        rows = conn.execute(sql).mappings().all()
+
+    return [dict(row) for row in rows]
+
+
+def get_almost_athletes_segments(video_id: int):
+    """Return podcast chapters and their segment classifications."""
+
+    sql = text("""
+        SELECT
+            c.id,
+            c.title,
+            c.start_seconds,
+            c.end_seconds,
+            c.end_seconds - c.start_seconds AS duration_seconds,
+            c.description,
+            c.verified,
+            c.metadata_source,
+            s.id AS segment_type_id,
+            s.name AS segment_type_name,
+            s.slug AS segment_type_slug
+
+        FROM almost_athletes_episodes e
+
+        JOIN almost_athletes_episode_chapters c
+            ON c.episode_id = e.id
+
+        LEFT JOIN almost_athletes_segment_types s
+            ON s.id = c.segment_type_id
+
+        WHERE e.video_id = :video_id
+
+        ORDER BY c.start_seconds
+    """)
+
+    with engine.connect() as conn:
+        rows = conn.execute(
+            sql,
+            {"video_id": video_id}
+        ).mappings().all()
+
+    return [dict(row) for row in rows]
+
+
+def get_almost_athletes_hosts(video_id: int):
+    """Return the recorded hosts of an Almost Athletes episode."""
+
+    sql = text("""
+        SELECT
+            p.id AS player_id,
+            p.name,
+            p.full_name,
+            p.nickname,
+            p.slug,
+            p.image_url,
+            h.verified,
+            h.notes
+
+        FROM almost_athletes_episodes e
+
+        JOIN almost_athletes_episode_hosts h
+            ON h.episode_id = e.id
+
+        JOIN players p
+            ON p.id = h.player_id
+
+        WHERE e.video_id = :video_id
+
+        ORDER BY p.name
+    """)
+
+    with engine.connect() as conn:
+        rows = conn.execute(
+            sql,
+            {"video_id": video_id}
+        ).mappings().all()
+
+    return [dict(row) for row in rows]

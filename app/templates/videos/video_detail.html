@@ -162,6 +162,29 @@
         Overview
       </button>
 
+
+      {% if almost_athletes_segments %}
+      <button
+        type="button"
+        id="tab-segments"
+        onclick="showTab('segments')"
+        class="tab-btn pb-2 border-b-2 border-transparent"
+      >
+        Segments
+      </button>
+      {% endif %}
+
+      {% if video.channel_id == 2 %}
+      <button
+        type="button"
+        id="tab-hosts"
+        onclick="showTab('hosts')"
+        class="tab-btn pb-2 border-b-2 border-transparent"
+      >
+        Hosts
+      </button>
+      {% endif %}
+
       <!-- Battle -->
       {% if battle %}
       <button
@@ -235,6 +258,25 @@
     {% include "videos/sections/_overview.html" %}
   </div>
 
+
+
+  {% if almost_athletes_segments %}
+  <div
+    id="tab-content-segments"
+    class="tab-content hidden space-y-6"
+  >
+    {% include "videos/sections/_almost_athletes_segments.html" %}
+  </div>
+  {% endif %}
+
+  {% if video.channel_id == 2 %}
+  <div
+    id="tab-content-hosts"
+    class="tab-content hidden space-y-6"
+  >
+    {% include "videos/sections/_almost_athletes_hosts.html" %}
+  </div>
+  {% endif %}
 
   <!-- Battle -->
   {% if battle %}

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Almost Athletes - Dude Perfect Fan Archive{% endblock %}
+
+{% block description %}Explore Almost Athletes podcast episodes, chapters, hosts and guests.{% endblock %}
+
+{% block content %}
+
+<section class="space-y-8">
+
+  <header class="space-y-2">
+    <p class="text-sm font-bold uppercase tracking-widest">
+      Dude Perfect Fan Archive
+    </p>
+
+    <h1 class="text-4xl font-bold">
+      Almost Athletes
+    </h1>
+
+    <p class="text-black/80">
+      Explore podcast episodes, chapters, hosts and guests.
+    </p>
+  </header>
+
+  <div class="bg-black text-white rounded-xl p-6">
+    <div class="text-sm text-gray-300">
+      Archived videos
+    </div>
+
+    <div class="text-3xl font-bold text-[#FFD600]">
+      {{ episodes | length }}
+    </div>
+  </div>
+
+  <h2 class="text-2xl font-bold">
+    Episodes
+  </h2>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+    {% for episode in episodes %}
+
+    <a href="{{ url_for('video_detail', video_id=episode.id) }}"
+       class="block bg-black text-white rounded-xl overflow-hidden
+              shadow-md hover:shadow-xl transition">
+
+      {% if episode.youtube_video_id %}
+      <img
+        src="https://i.ytimg.com/vi/{{ episode.youtube_video_id }}/hqdefault.jpg"
+        alt="{{ episode.title }}"
+        loading="lazy"
+        class="w-full aspect-video object-cover"
+      >
+      {% endif %}
+
+      <div class="p-4 space-y-3">
+
+        <h3 class="font-semibold text-lg text-[#FFD600]">
+          {{ episode.title }}
+        </h3>
+
+        {% if episode.published_at %}
+        <p class="text-sm text-gray-300">
+          {{ episode.published_at.strftime("%B %d, %Y") }}
+        </p>
+        {% endif %}
+
+        {% if episode.duration_seconds %}
+        <p class="text-sm text-gray-300">
+          {{ episode.duration_seconds // 3600 }}h
+          {{ (episode.duration_seconds % 3600) // 60 }}m
+        </p>
+        {% endif %}
+
+        {% if episode.episode_id %}
+        <div class="flex flex-wrap gap-3 text-xs text-gray-300">
+          <span>{{ episode.chapter_count }} chapters</span>
+          <span>{{ episode.host_count }} hosts</span>
+          <span>{{ episode.guest_count }} guests</span>
+        </div>
+        {% else %}
+        <p class="text-xs text-gray-400">
+          Episode details pending
+        </p>
+        {% endif %}
+
+      </div>
+
+    </a>
+
+    {% else %}
+
+    <p>No episodes are currently available.</p>
+
+    {% endfor %}
+
+  </div>
+
+</section>
+
+{% endblock %}

@@ -65,6 +65,50 @@
   }
 ] %}
 
+
+{% set current_channel = channel_theme | default("dude-perfect") %}
+
+{% set channel_selector = {
+  "label": "Channels",
+  "url": "/almost-athletes" if current_channel == "almost-athletes" else url_for("home"),
+  "children": [
+    ("Dude Perfect", url_for("home")),
+    ("Almost Athletes", "/almost-athletes")
+  ]
+} %}
+
+{% set shared_navigation = [
+  {
+    "label": "Search",
+    "url": url_for("search_home")
+  },
+  {
+    "label": "Forums",
+    "url": "https://forums.dudeperfectfanarchive.com"
+  },
+  {
+    "label": "Contact",
+    "url": url_for("contact_page"),
+    "muted": true
+  }
+] %}
+
+{% if current_channel == "almost-athletes" %}
+
+  {% set navigation = [
+    channel_selector,
+    {
+      "label": "Episodes",
+      "url": "/almost-athletes/episodes"
+    }
+  ] + shared_navigation %}
+
+{% else %}
+
+  {% set navigation = [channel_selector] + navigation %}
+
+{% endif %}
+
 <header class="bg-[#1F1F1F] text-white">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center gap-6">
 

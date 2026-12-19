@@ -1,0 +1,79 @@
+{% macro timestamp(seconds) -%}
+  {%- if seconds >= 3600 -%}
+    {{ "%d:%02d:%02d" | format(
+      seconds // 3600,
+      (seconds % 3600) // 60,
+      seconds % 60
+    ) }}
+  {%- else -%}
+    {{ "%02d:%02d" | format(
+      seconds // 60,
+      seconds % 60
+    ) }}
+  {%- endif -%}
+{%- endmacro %}
+
+<div>
+  <h2 class="text-2xl font-bold">
+    Episode segments
+  </h2>
+
+  <p class="mt-1 text-sm text-black/80">
+    {{ almost_athletes_segments | length }} recorded segments
+  </p>
+</div>
+
+<div class="rounded-xl bg-[#171717] text-white
+            divide-y divide-neutral-700 overflow-hidden">
+
+  {% for segment in almost_athletes_segments %}
+
+  <div id="segment-{{ segment.id }}"
+       class="flex items-center gap-4 p-4">
+
+    <a href="https://www.youtube.com/watch?v={{ video.youtube_video_id }}&amp;t={{ segment.start_seconds }}s"
+       target="_blank"
+       rel="noopener noreferrer"
+       class="shrink-0 rounded-lg bg-neutral-800
+              text-[#FFD600] font-semibold
+              px-3 py-2 tabular-nums hover:bg-neutral-700">
+
+      {{ timestamp(segment.start_seconds) }}
+
+    </a>
+
+    <div class="flex-1 min-w-0">
+
+      <h3 class="font-semibold text-white">
+        {{ segment.title }}
+      </h3>
+
+      {% if segment.segment_type_name %}
+      <p class="text-sm text-gray-400">
+        {{ segment.segment_type_name }}
+      </p>
+      {% endif %}
+
+      {% if segment.description %}
+      <p class="mt-2 text-sm text-gray-300">
+        {{ segment.description }}
+      </p>
+      {% endif %}
+
+    </div>
+
+    {% if segment.duration_seconds is not none %}
+    <span class="shrink-0 text-sm text-gray-400 tabular-nums">
+      {{ timestamp(segment.duration_seconds) }}
+    </span>
+    {% endif %}
+
+  </div>
+
+  {% endfor %}
+
+</div>
+
+<p class="text-xs text-black/70">
+  Segment timestamps are based on available archive metadata.
+</p>

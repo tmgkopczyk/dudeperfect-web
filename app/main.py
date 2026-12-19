@@ -752,6 +752,20 @@ def players_index(request: Request):
 # Videos
 # =========================
 
+
+@pages.get("/almost-athletes", response_class=HTMLResponse)
+@pages.get("/almost-athletes/episodes", response_class=HTMLResponse)
+def almost_athletes_page(request: Request):
+    return render(
+        request,
+        "almost_athletes/index.html",
+        {
+            "channel_theme": "almost-athletes",
+            "episodes": queries.get_almost_athletes_episodes(),
+        },
+    )
+
+
 @pages.get("/videos", response_class=HTMLResponse)
 def videos_page(
     request: Request,
@@ -865,6 +879,16 @@ def video_detail(
         {
             "video": video,
             "channel_theme": "almost-athletes" if video.get("channel_id") == 2 else "dude-perfect",
+            "almost_athletes_hosts": (
+                queries.get_almost_athletes_hosts(video_id)
+                if video.get("channel_id") == 2
+                else []
+            ),
+            "almost_athletes_segments": (
+                queries.get_almost_athletes_segments(video_id)
+                if video.get("channel_id") == 2
+                else []
+            ),
             "battle": queries.get_battle_summary(video_id),
             "overtime": queries.get_overtime_summary(video_id),
             "bucket_list": queries.get_bucket_list_summary(video_id),

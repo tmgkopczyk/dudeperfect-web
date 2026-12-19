@@ -12,6 +12,55 @@
 
 <div class="divide-y divide-neutral-200 border-y border-neutral-200">
 
+
+  {% if almost_athletes_segments %}
+  <button
+    type="button"
+    onclick="showTab('segments')"
+    class="flex w-full items-center justify-between
+           gap-4 py-4 text-left"
+  >
+    <div>
+      <div class="font-semibold text-neutral-900">
+        Segments
+      </div>
+
+      <div class="text-sm text-neutral-500">
+        {{ almost_athletes_segments | length }}
+        recorded segments
+      </div>
+    </div>
+
+    <span class="text-neutral-900">→</span>
+  </button>
+  {% endif %}
+
+  {% if video.channel_id == 2 %}
+  <button
+    type="button"
+    onclick="showTab('hosts')"
+    class="flex w-full items-center justify-between
+           gap-4 py-4 text-left"
+  >
+    <div>
+      <div class="font-semibold text-neutral-900">
+        Hosts
+      </div>
+
+      <div class="text-sm text-neutral-500">
+        {% if almost_athletes_hosts %}
+          {{ almost_athletes_hosts | length }}
+          recorded {{ "host" if almost_athletes_hosts | length == 1 else "hosts" }}
+        {% else %}
+          Host information pending
+        {% endif %}
+      </div>
+    </div>
+
+    <span class="text-neutral-900">→</span>
+  </button>
+  {% endif %}
+
   {% if battle %}
   <button
     type="button"
@@ -152,6 +201,8 @@
       and not overtime
       and not bucket_list
       and not stereotypes
+      and not almost_athletes_segments
+      and video.channel_id != 2
       and not video.songs %}
 
 <div class="rounded-lg border border-neutral-200 bg-neutral-50 p-4 text-sm text-neutral-500">
