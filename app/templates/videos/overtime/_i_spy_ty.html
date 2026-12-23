@@ -21,8 +21,15 @@
         {% endif %}
 
         {% if segment.event.reward %}
+        {% set reward_winners = segment.participants
+            | selectattr("received_reward")
+            | map(attribute="player_name")
+            | list %}
         <div class="text-sm text-neutral-600">
             <strong>Reward:</strong> {{ segment.event.reward }}
+            {% if reward_winners %}
+                → <span class="font-medium">🎁 {{ reward_winners | join(", ") }}</span>
+            {% endif %}
         </div>
         {% endif %}
 
