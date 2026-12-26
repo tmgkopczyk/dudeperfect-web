@@ -363,3 +363,104 @@ body[data-channel-theme="dude-perfect-outdoors"] {
 [data-channel-theme="dude-perfect-outdoors"] > footer a:hover {
   color: var(--channel-soft-orange);
 }
+
+/* =========================================================
+   Dude Perfect Plus — mint on black
+   ========================================================= */
+
+body[data-channel-theme="dude-perfect-plus"] {
+  --channel-mint: #31FED3;
+  --channel-black: #060606;
+  --channel-paper: #FFFFFF;
+  --channel-panel: #141C1A;
+  --channel-muted: #A9BDB7;
+  --channel-line: #2B3B37;
+
+  background-color: var(--channel-black);
+  color: var(--channel-paper);
+}
+
+/* Header */
+
+[data-channel-theme="dude-perfect-plus"] > header {
+  background-color: var(--channel-black);
+  color: var(--channel-paper);
+  border-bottom: 4px solid var(--channel-mint);
+}
+
+[data-channel-theme="dude-perfect-plus"] > header [class~="text-[#2EFCE6]"],
+[data-channel-theme="dude-perfect-plus"] > header [class*="hover:text-[#2EFCE6]"]:hover,
+[data-channel-theme="dude-perfect-plus"] > header [class*="hover:text-[#22D3C5]"]:hover {
+  color: var(--channel-mint);
+}
+
+/* Text */
+
+[data-channel-theme="dude-perfect-plus"] .channel-video,
+[data-channel-theme="dude-perfect-plus"] .channel-video [class~="text-neutral-900"] {
+  color: var(--channel-paper);
+}
+
+[data-channel-theme="dude-perfect-plus"] .channel-video [class~="text-neutral-400"],
+[data-channel-theme="dude-perfect-plus"] .channel-video [class~="text-neutral-500"],
+[data-channel-theme="dude-perfect-plus"] .channel-video [class~="text-neutral-600"] {
+  color: var(--channel-muted);
+}
+
+[data-channel-theme="dude-perfect-plus"] .channel-video .channel-label,
+[data-channel-theme="dude-perfect-plus"] .channel-video [class~="text-[#2EFCE6]"],
+[data-channel-theme="dude-perfect-plus"] .channel-video [class*="hover:text-[#2EFCE6]"]:hover {
+  color: var(--channel-mint);
+}
+
+/* Dividers and active tab */
+
+[data-channel-theme="dude-perfect-plus"] .channel-video [class~="border-neutral-200"],
+[data-channel-theme="dude-perfect-plus"] .channel-video [class~="border-neutral-300"],
+[data-channel-theme="dude-perfect-plus"] .channel-video [class~="divide-neutral-200"] > * {
+  border-color: var(--channel-line);
+}
+
+[data-channel-theme="dude-perfect-plus"] .channel-video [class~="border-[#2EFCE6]"],
+[data-channel-theme="dude-perfect-plus"] .channel-video [class*="hover:border-[#2EFCE6]"]:hover {
+  border-color: var(--channel-mint);
+}
+
+/* Type filter */
+
+[data-channel-theme="dude-perfect-plus"] .channel-video nav a:hover {
+  border-color: var(--channel-mint);
+}
+
+[data-channel-theme="dude-perfect-plus"] .channel-video nav a[aria-current="page"] {
+  background-color: var(--channel-mint);
+  border-color: var(--channel-mint);
+  color: var(--channel-black);
+}
+
+/* Panels */
+
+[data-channel-theme="dude-perfect-plus"] .channel-video :is(
+  [class~="bg-neutral-50"],
+  [class~="bg-gray-50"],
+  [class~="bg-white"]
+) {
+  background-color: var(--channel-panel);
+  color: var(--channel-paper);
+}
+
+/* Footer */
+
+[data-channel-theme="dude-perfect-plus"] > footer {
+  background-color: var(--channel-black);
+  color: var(--channel-paper);
+  border-color: var(--channel-line);
+}
+
+[data-channel-theme="dude-perfect-plus"] > footer .text-gray-500 {
+  color: var(--channel-muted);
+}
+
+[data-channel-theme="dude-perfect-plus"] > footer a:hover {
+  color: var(--channel-mint);
+}
