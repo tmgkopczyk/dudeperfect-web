@@ -31,6 +31,24 @@ def gaming_page(request: Request):
     )
 
 
+@router.get("/games", response_class=HTMLResponse)
+def gaming_games_page(request: Request):
+    # Most played first; games with the same count stay in title order.
+    games = sorted(
+        queries.get_games(),
+        key=lambda game: -game["video_count"],
+    )
+
+    return render(
+        request,
+        "gaming/games.html",
+        {
+            "channel_theme": CHANNEL_THEME,
+            "games": games,
+        },
+    )
+
+
 @router.get("/videos", response_class=HTMLResponse)
 def gaming_videos_page(
     request: Request,

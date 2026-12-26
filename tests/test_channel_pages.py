@@ -68,3 +68,25 @@ def test_channel_details_are_none_when_empty(monkeypatch):
         assert main.get_channel_details(
             {"id": 1, "channel_id": channel_id}
         ) is None
+
+
+def test_games_page_lists_most_played_first(monkeypatch):
+    def game(slug, title, count):
+        return {
+            "slug": slug,
+            "title": title,
+            "video_count": count,
+            "first_played_at": None,
+            "last_played_at": None,
+            "latest_youtube_video_id": "test",
+        }
+
+    monkeypatch.setattr(
+        gaming,
+        "get_games",
+        lambda: [game("a", "Game A", 1), game("b", "Game B", 5)],
+    )
+    html = client.get("/gaming/games").text
+
+    assert html.index("Game B") < html.index("Game A")
+    assert "/gaming/videos?game=b" in html

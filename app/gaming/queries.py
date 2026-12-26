@@ -129,10 +129,21 @@ def get_gaming_video_count(
 
 
 def get_games():
-    """Return games with their number of public videos."""
+    """Return games with their video count and most recent video."""
 
     sql = text("""
-        SELECT g.slug, g.title, COUNT(*) AS video_count
+        SELECT
+            g.slug,
+            g.title,
+            COUNT(*) AS video_count,
+            MIN(v.published_at) AS first_played_at,
+            MAX(v.published_at) AS last_played_at,
+            (
+                ARRAY_AGG(
+                    v.youtube_video_id
+                    ORDER BY v.published_at DESC NULLS LAST, v.id DESC
+                )
+            )[1] AS latest_youtube_video_id
         FROM games g
         JOIN video_games vg ON vg.game_id = g.id
         JOIN videos v ON v.id = vg.video_id

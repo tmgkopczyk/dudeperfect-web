@@ -75,10 +75,16 @@
       Latest Videos
     </h2>
 
-    <a href="{{ url_for('gaming_videos_page') }}"
-       class="font-semibold text-[#2EFCE6] hover:underline">
-      View all videos →
-    </a>
+    <div class="flex flex-wrap justify-end gap-x-6 gap-y-2">
+      <a href="{{ url_for('gaming_games_page') }}"
+         class="font-semibold text-[#2EFCE6] hover:underline">
+        Games they've played →
+      </a>
+      <a href="{{ url_for('gaming_videos_page') }}"
+         class="font-semibold text-[#2EFCE6] hover:underline">
+        View all videos →
+      </a>
+    </div>
 
   </div>
 

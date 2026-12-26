@@ -34,6 +34,7 @@ def sitemap():
         f"{BASE_URL}/contact",
         f"{BASE_URL}/bucket-list",
         f"{BASE_URL}/gaming",
+        f"{BASE_URL}/gaming/games",
         f"{BASE_URL}/outdoors",
         f"{BASE_URL}/plus",
     ])

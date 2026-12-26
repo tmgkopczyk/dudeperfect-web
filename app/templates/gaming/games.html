@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Games Played - Dude Perfect Gaming - Dude Perfect Fan Archive{% endblock %}
+
+{% block description %}See every game played on Dude Perfect Gaming, with the videos for each one.{% endblock %}
+
+{% block content %}
+
+<section class="channel-video space-y-6">
+
+  <div class="space-y-2">
+    <h1 class="text-3xl font-bold">Games They've Played</h1>
+    <p class="text-neutral-500">
+      {{ games | length }} game{{ '' if games | length == 1 else 's' }}, most played first.
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for game in games %}
+    <a href="{{ url_for('gaming_videos_page') }}?game={{ game.slug }}"
+       class="block bg-neutral-50 border border-neutral-200
+              rounded-xl overflow-hidden shadow-md
+              hover:shadow-xl transition">
+      <img
+        src="https://i.ytimg.com/vi/{{ game.latest_youtube_video_id }}/hqdefault.jpg"
+        alt=""
+        loading="lazy"
+        class="w-full aspect-video object-cover"
+      >
+      <div class="p-4 space-y-2">
+        <h2 class="font-semibold text-lg text-[#2EFCE6]">{{ game.title }}</h2>
+        <p class="text-sm font-medium">
+          {{ game.video_count }} video{{ '' if game.video_count == 1 else 's' }}
+        </p>
+        {% if game.last_played_at %}
+        <p class="text-sm text-neutral-500">
+          {% if game.video_count == 1 %}
+            Played {{ game.last_played_at.strftime("%B %Y") }}
+          {% else %}
+            First played {{ game.first_played_at.strftime("%B %Y") }}<br>
+            Last played {{ game.last_played_at.strftime("%B %Y") }}
+          {% endif %}
+        </p>
+        {% endif %}
+      </div>
+    </a>
+    {% else %}
+    <p class="text-neutral-500">No games have been recorded yet.</p>
+    {% endfor %}
+  </div>
+
+</section>
+
+{% endblock %}
