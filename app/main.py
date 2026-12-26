@@ -9,6 +9,11 @@ from app.api import api as api_router
 from app.overtime.routes import router as overtime_router
 from app.bucket_list.routes import router as bucket_list_router
 from app.gaming.routes import router as gaming_router
+from app.gaming import queries as gaming_queries
+from app.outdoors.routes import router as outdoors_router
+from app.outdoors import queries as outdoors_queries
+from app.plus.routes import router as plus_router
+from app.plus import queries as plus_queries
 from app.errors import register_error_handlers
 import math
 import os
@@ -868,8 +873,36 @@ CHANNEL_THEMES = {
     1: "dude-perfect",
     2: "almost-athletes",
     3: "dude-perfect-gaming",
-    4: "dude-perfect",
+    4: "dude-perfect-plus",
+    5: "dude-perfect-outdoors",
 }
+
+
+def get_channel_details(video: dict):
+    """Return the extra details for a video's channel, or None if it has none."""
+
+    video_id = video["id"]
+    channel_id = video.get("channel_id")
+
+    if channel_id == 1:
+        details = {"bonus_videos": plus_queries.get_bonus_videos(video_id)}
+    elif channel_id == gaming_queries.CHANNEL_ID:
+        details = {"games": gaming_queries.get_games_for_video(video_id)}
+    elif channel_id == plus_queries.CHANNEL_ID:
+        details = {
+            "content_types": plus_queries.get_content_type_labels(video_id),
+            "main_videos": plus_queries.get_main_videos(video_id),
+        }
+    elif channel_id == outdoors_queries.CHANNEL_ID:
+        trip = outdoors_queries.get_trip(video_id)
+        has_details = trip and any(
+            trip[key] for key in ("activity", "places", "people", "animals")
+        )
+        details = {"trip": trip if has_details else None}
+    else:
+        details = {}
+
+    return details if any(details.values()) else None
 
 
 @pages.get("/videos/{video_id}", response_class=HTMLResponse)
@@ -901,6 +934,7 @@ def video_detail(
                 if video.get("channel_id") == 2
                 else []
             ),
+            "channel_details": get_channel_details(video),
             "battle": queries.get_battle_summary(video_id),
             "overtime": queries.get_overtime_summary(video_id),
             "bucket_list": queries.get_bucket_list_summary(video_id),
@@ -955,6 +989,8 @@ app.include_router(pages)
 app.include_router(overtime_router)
 app.include_router(bucket_list_router)
 app.include_router(gaming_router)
+app.include_router(outdoors_router)
+app.include_router(plus_router)
 app.include_router(api_router)
 app.include_router(robots_router)
 app.include_router(sitemap_router)

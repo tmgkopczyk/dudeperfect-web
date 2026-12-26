@@ -10,6 +10,8 @@
   </p>
 </div>
 
+{% include "videos/sections/_channel_details.html" %}
+
 <div class="divide-y divide-neutral-200 border-y border-neutral-200">
 
 
@@ -197,7 +199,8 @@
 </div>
 
 
-{% if not battle
+{% if not channel_details
+      and not battle
       and not overtime
       and not bucket_list
       and not stereotypes

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Dude Perfect Outdoors - Dude Perfect Fan Archive{% endblock %}
+
+{% block description %}See where Dude Perfect Outdoors went, who was there and what they caught.{% endblock %}
+
+{% block content %}
+
+<section class="channel-video space-y-6">
+
+  <div class="space-y-2">
+    <p class="channel-label text-sm font-bold uppercase tracking-widest">
+      Dude Perfect Fan Archive
+    </p>
+    <h1 class="text-4xl font-bold">Dude Perfect Outdoors</h1>
+    <p class="text-neutral-500">
+      Where they went, who went and what they caught.
+    </p>
+  </div>
+
+  <p class="text-sm text-neutral-500">
+    {{ trips | length }} video{{ '' if trips | length == 1 else 's' }}
+  </p>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for trip in trips %}
+    <article class="bg-neutral-50 border border-neutral-200 rounded-xl overflow-hidden shadow-md">
+      <a href="{{ url_for('video_detail', video_id=trip.id) }}" class="block">
+        <img
+          src="https://i.ytimg.com/vi/{{ trip.youtube_video_id }}/hqdefault.jpg"
+          alt=""
+          loading="lazy"
+          class="w-full aspect-video object-cover"
+        >
+        <h2 class="p-4 pb-1 font-semibold text-lg text-[#2EFCE6]">{{ trip.title }}</h2>
+      </a>
+      <div class="px-4 pb-4 space-y-3 text-sm">
+        <p class="text-neutral-500">
+          {% if trip.activity %}{{ trip.activity }} · {% endif %}{{ trip.published_at.strftime("%B %d, %Y") if trip.published_at }}
+        </p>
+        <dl class="space-y-2">
+          {% include "outdoors/_trip_details.html" %}
+        </dl>
+      </div>
+    </article>
+    {% else %}
+    <p class="text-neutral-500">No Outdoors videos are currently available.</p>
+    {% endfor %}
+  </div>
+
+</section>
+
+{% endblock %}

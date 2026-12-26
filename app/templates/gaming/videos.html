@@ -40,6 +40,21 @@
              focus:ring-[#2EFCE6]"
     >
 
+    <select
+      name="game"
+      aria-label="Game"
+      onchange="this.form.submit()"
+      class="bg-neutral-50 border border-neutral-200
+             rounded px-3 py-2 w-full sm:w-64"
+    >
+      <option value="">All games</option>
+      {% for game in games %}
+      <option value="{{ game.slug }}" {% if game.slug == selected_game %}selected{% endif %}>
+        {{ game.title }} ({{ game.video_count }})
+      </option>
+      {% endfor %}
+    </select>
+
     <button
       type="submit"
       class="bg-[#1F1F1F] text-white px-4 py-2
@@ -48,7 +63,7 @@
       Search
     </button>
 
-    {% if query %}
+    {% if query or selected_game %}
     <a
       href="{{ url_for('gaming_videos_page') }}"
       class="px-4 py-2 text-[#2EFCE6] hover:underline"
@@ -108,7 +123,7 @@
 
     {% if page > 1 %}
     <a
-      href="{{ url_for('gaming_videos_page') }}?page={{ page - 1 }}{% if query %}&amp;q={{ query | urlencode }}{% endif %}"
+      href="{{ url_for('gaming_videos_page') }}?page={{ page - 1 }}{% if query %}&amp;q={{ query | urlencode }}{% endif %}{% if selected_game %}&amp;game={{ selected_game }}{% endif %}"
       class="px-4 py-2 border border-neutral-200
              rounded text-[#2EFCE6]"
     >
@@ -124,7 +139,7 @@
 
     {% if page < total_pages %}
     <a
-      href="{{ url_for('gaming_videos_page') }}?page={{ page + 1 }}{% if query %}&amp;q={{ query | urlencode }}{% endif %}"
+      href="{{ url_for('gaming_videos_page') }}?page={{ page + 1 }}{% if query %}&amp;q={{ query | urlencode }}{% endif %}{% if selected_game %}&amp;game={{ selected_game }}{% endif %}"
       class="px-4 py-2 border border-neutral-200
              rounded text-[#2EFCE6]"
     >

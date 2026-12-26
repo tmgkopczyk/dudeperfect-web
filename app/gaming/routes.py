@@ -35,12 +35,16 @@ def gaming_page(request: Request):
 def gaming_videos_page(
     request: Request,
     q: str | None = None,
+    game: str | None = None,
     page: int = 1,
 ):
     q = q.strip() if q else None
     q = q or None
 
-    total = queries.get_gaming_video_count(q=q)
+    games = queries.get_games()
+    game = game if any(g["slug"] == game for g in games) else None
+
+    total = queries.get_gaming_video_count(q=q, game=game)
     total_pages = max(1, math.ceil(total / PER_PAGE))
 
     page = max(1, min(page, total_pages))
@@ -49,6 +53,7 @@ def gaming_videos_page(
         limit=PER_PAGE,
         offset=(page - 1) * PER_PAGE,
         q=q,
+        game=game,
     )
 
     return render(
@@ -58,6 +63,8 @@ def gaming_videos_page(
             "channel_theme": CHANNEL_THEME,
             "videos": videos,
             "query": q,
+            "games": games,
+            "selected_game": game,
             "page": page,
             "total": total,
             "total_pages": total_pages,

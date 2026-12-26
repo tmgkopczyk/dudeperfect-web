@@ -1,0 +1,43 @@
+{% if channel_details %}
+<dl class="rounded-lg border border-neutral-200 bg-neutral-50 p-4 space-y-3 text-sm">
+
+  {% if channel_details.games %}
+  <div>
+    <dt class="text-neutral-500">{{ "Game played" if channel_details.games | length == 1 else "Games played" }}</dt>
+    <dd>
+      {% for game in channel_details.games %}<a href="{{ url_for('gaming_videos_page') }}?game={{ game.slug }}" class="underline">{{ game.title }}</a>{{ ", " if not loop.last }}{% endfor %}
+    </dd>
+  </div>
+  {% endif %}
+
+  {% if channel_details.content_types %}
+  <div>
+    <dt class="text-neutral-500">Type</dt>
+    <dd>{{ channel_details.content_types | join(", ") }}</dd>
+  </div>
+  {% endif %}
+
+  {% for heading, videos in [("Main video", channel_details.main_videos), ("Bonus videos on Dude Perfect Plus", channel_details.bonus_videos)] %}
+  {% if videos %}
+  <div>
+    <dt class="text-neutral-500">{{ heading }}</dt>
+    {% for related in videos %}
+    <dd><a href="{{ url_for('video_detail', video_id=related.id) }}" class="underline">{{ related.title }}</a></dd>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endfor %}
+
+  {% if channel_details.trip %}
+    {% set trip = channel_details.trip %}
+    {% if trip.activity %}
+    <div>
+      <dt class="text-neutral-500">Activity</dt>
+      <dd>{{ trip.activity }}</dd>
+    </div>
+    {% endif %}
+    {% include "outdoors/_trip_details.html" %}
+  {% endif %}
+
+</dl>
+{% endif %}

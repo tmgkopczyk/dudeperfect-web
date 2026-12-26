@@ -18,6 +18,12 @@
       {{ video.title }}
     </h3>
 
+    {% if video.labels %}
+    <p class="text-sm font-medium">
+      {{ video.labels | join(", ") }}
+    </p>
+    {% endif %}
+
     {% if video.published_at %}
     <p class="text-sm text-neutral-500">
       {{ video.published_at.strftime("%B %d, %Y") }}

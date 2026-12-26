@@ -33,6 +33,7 @@ def get_gaming_videos(
     limit: int | None = 50,
     offset: int = 0,
     q: str | None = None,
+    game: str | None = None,
 ):
     """Return public Gaming videos in publication order."""
 
@@ -42,13 +43,30 @@ def get_gaming_videos(
             v.youtube_video_id,
             v.title,
             v.published_at,
-            v.duration_seconds
+            v.duration_seconds,
+            ARRAY(
+                SELECT g.title
+                FROM video_games vg
+                JOIN games g ON g.id = vg.game_id
+                WHERE vg.video_id = v.id
+                ORDER BY g.title
+            ) AS labels
         FROM videos v
         WHERE v.channel_id = :channel_id
           AND v.availability_status = 'Public'
           AND (
               CAST(:q AS text) IS NULL
               OR v.title ILIKE '%' || :q || '%'
+          )
+          AND (
+              CAST(:game AS text) IS NULL
+              OR EXISTS (
+                  SELECT 1
+                  FROM video_games vg
+                  JOIN games g ON g.id = vg.game_id
+                  WHERE vg.video_id = v.id
+                    AND g.slug = :game
+              )
           )
         ORDER BY
             v.published_at DESC NULLS LAST,
@@ -65,23 +83,37 @@ def get_gaming_videos(
                 "limit": limit,
                 "offset": offset,
                 "q": q,
+                "game": game,
             }
         ).mappings().all()
 
     return [dict(row) for row in rows]
 
 
-def get_gaming_video_count(q: str | None = None):
+def get_gaming_video_count(
+    q: str | None = None,
+    game: str | None = None,
+):
     """Count public Gaming videos matching the search."""
 
     sql = text("""
         SELECT COUNT(*)
-        FROM videos
-        WHERE channel_id = :channel_id
-          AND availability_status = 'Public'
+        FROM videos v
+        WHERE v.channel_id = :channel_id
+          AND v.availability_status = 'Public'
           AND (
               CAST(:q AS text) IS NULL
-              OR title ILIKE '%' || :q || '%'
+              OR v.title ILIKE '%' || :q || '%'
+          )
+          AND (
+              CAST(:game AS text) IS NULL
+              OR EXISTS (
+                  SELECT 1
+                  FROM video_games vg
+                  JOIN games g ON g.id = vg.game_id
+                  WHERE vg.video_id = v.id
+                    AND g.slug = :game
+              )
           )
     """)
 
@@ -91,5 +123,44 @@ def get_gaming_video_count(q: str | None = None):
             {
                 "channel_id": CHANNEL_ID,
                 "q": q,
+                "game": game,
             }
         ).scalar_one()
+
+
+def get_games():
+    """Return games with their number of public videos."""
+
+    sql = text("""
+        SELECT g.slug, g.title, COUNT(*) AS video_count
+        FROM games g
+        JOIN video_games vg ON vg.game_id = g.id
+        JOIN videos v ON v.id = vg.video_id
+        WHERE v.channel_id = :channel_id
+          AND v.availability_status = 'Public'
+        GROUP BY g.id
+        ORDER BY g.title
+    """)
+
+    with engine.connect() as conn:
+        rows = conn.execute(
+            sql,
+            {"channel_id": CHANNEL_ID}
+        ).mappings().all()
+
+    return [dict(row) for row in rows]
+
+
+def get_games_for_video(video_id: int):
+    sql = text("""
+        SELECT g.slug, g.title
+        FROM video_games vg
+        JOIN games g ON g.id = vg.game_id
+        WHERE vg.video_id = :video_id
+        ORDER BY g.title
+    """)
+
+    with engine.connect() as conn:
+        rows = conn.execute(sql, {"video_id": video_id}).mappings().all()
+
+    return [dict(row) for row in rows]

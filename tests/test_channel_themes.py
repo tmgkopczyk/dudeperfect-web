@@ -1,15 +1,19 @@
 from fastapi.testclient import TestClient
 from app.main import app
-from app import queries
+from app import main, queries
 
 
 def test_video_channel_themes(monkeypatch):
     for name in ('get_battle_summary', 'get_overtime_summary',
                  'get_bucket_list_summary', 'get_stereotypes_view'):
         monkeypatch.setattr(queries, name, lambda _: None)
+    monkeypatch.setattr(main, 'get_channel_details', lambda _: None)
+    monkeypatch.setattr(queries, 'get_almost_athletes_hosts', lambda _: [])
+    monkeypatch.setattr(queries, 'get_almost_athletes_segments', lambda _: [])
     client = TestClient(app)
     for channel_id, expected in [(1, 'dude-perfect'), (2, 'almost-athletes'),
-                                 (3, 'dude-perfect'), (4, 'dude-perfect'),
+                                 (3, 'dude-perfect-gaming'), (4, 'dude-perfect-plus'),
+                                 (5, 'dude-perfect-outdoors'),
                                  (None, 'dude-perfect')]:
         video = dict(id=1, title='Theme test', channel_id=channel_id,
                      channel_title='Almost Athletes' if channel_id == 2 else 'Dude Perfect',

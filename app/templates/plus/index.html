@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Dude Perfect Plus - Dude Perfect Fan Archive{% endblock %}
+
+{% block description %}Browse behind the scenes, bloopers and bonus videos from Dude Perfect Plus.{% endblock %}
+
+{% block content %}
+
+<section class="channel-video space-y-6">
+
+  <div class="space-y-2">
+    <p class="text-sm font-bold uppercase tracking-widest text-neutral-500">
+      Dude Perfect Fan Archive
+    </p>
+    <h1 class="text-4xl font-bold">Dude Perfect Plus</h1>
+    <p class="text-neutral-500">
+      Behind the scenes, bloopers and bonus videos.
+    </p>
+  </div>
+
+  <!-- Type filter -->
+  <nav aria-label="Video type" class="flex flex-wrap gap-2 text-sm">
+    <a href="{{ url_for('plus_page') }}"
+       {% if not selected_type %}aria-current="page"{% endif %}
+       class="rounded-full border px-4 py-2 {{ 'bg-[#1F1F1F] text-white border-[#1F1F1F]' if not selected_type else 'border-neutral-300 hover:border-[#1F1F1F]' }}">
+      All
+    </a>
+    {% for key, label in content_types.items() %}
+    <a href="{{ url_for('plus_page') }}?type={{ key }}"
+       {% if selected_type == key %}aria-current="page"{% endif %}
+       class="rounded-full border px-4 py-2 {{ 'bg-[#1F1F1F] text-white border-[#1F1F1F]' if selected_type == key else 'border-neutral-300 hover:border-[#1F1F1F]' }}">
+      {{ label }}
+    </a>
+    {% endfor %}
+  </nav>
+
+  <p class="text-sm text-neutral-500">
+    {{ videos | length }} video{{ '' if videos | length == 1 else 's' }}
+  </p>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for video in videos %}
+      {% include "gaming/partials/_video_card.html" %}
+    {% else %}
+      <p class="text-neutral-500">No Plus videos are currently available.</p>
+    {% endfor %}
+  </div>
+
+</section>
+
+{% endblock %}

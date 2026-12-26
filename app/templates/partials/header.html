@@ -71,7 +71,9 @@
 {% set channel_home_urls = {
   "dude-perfect": url_for("home"),
   "almost-athletes": "/almost-athletes",
-  "dude-perfect-gaming": "/gaming"
+  "dude-perfect-gaming": "/gaming",
+  "dude-perfect-outdoors": "/outdoors",
+  "dude-perfect-plus": "/plus"
 } %}
 
 {% set channel_selector = {
@@ -80,7 +82,9 @@
   "children": [
     ("Dude Perfect", url_for("home")),
     ("Almost Athletes", "/almost-athletes"),
-    ("Dude Perfect Gaming", "/gaming")
+    ("Dude Perfect Gaming", "/gaming"),
+    ("Dude Perfect Outdoors", "/outdoors"),
+    ("Dude Perfect Plus", "/plus")
   ]
 } %}
 
@@ -117,6 +121,26 @@
     {
       "label": "Videos",
       "url": url_for("gaming_videos_page")
+    }
+  ] + shared_navigation %}
+
+{% elif current_channel == "dude-perfect-outdoors" %}
+
+  {% set navigation = [
+    channel_selector,
+    {
+      "label": "Trips",
+      "url": url_for("outdoors_page")
+    }
+  ] + shared_navigation %}
+
+{% elif current_channel == "dude-perfect-plus" %}
+
+  {% set navigation = [
+    channel_selector,
+    {
+      "label": "Videos",
+      "url": url_for("plus_page")
     }
   ] + shared_navigation %}
 

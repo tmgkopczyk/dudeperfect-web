@@ -1,0 +1,27 @@
+{# Expects "trip" #}
+{% if trip.places %}
+<div>
+  <dt class="text-neutral-500">Where they went</dt>
+  <dd>
+    {% for place in trip.places %}{{ place.name }}{% if place.flag %} {{ place.flag }}{% endif %}{{ ", " if not loop.last }}{% endfor %}
+  </dd>
+</div>
+{% endif %}
+
+{% if trip.people %}
+<div>
+  <dt class="text-neutral-500">Who went</dt>
+  <dd>
+    {% for person in trip.people %}{% if person.slug %}<a href="/player/{{ person.slug }}" class="underline">{{ person.name }}</a>{% else %}{{ person.name }}{% endif %}{{ ", " if not loop.last }}{% endfor %}
+  </dd>
+</div>
+{% endif %}
+
+{% if trip.animals %}
+<div>
+  <dt class="text-neutral-500">What they went after</dt>
+  <dd>
+    {% for animal in trip.animals %}{{ animal.name }} ({% if animal.caught is none %}catch not confirmed yet{% elif animal.caught %}caught ✅{% else %}not caught{% endif %}){{ ", " if not loop.last }}{% endfor %}
+  </dd>
+</div>
+{% endif %}

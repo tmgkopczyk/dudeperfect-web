@@ -263,3 +263,103 @@ body[data-channel-theme="dude-perfect-gaming"] {
 [data-channel-theme="dude-perfect-gaming"] > footer a:hover {
   color: var(--channel-cyan);
 }
+
+/* =========================================================
+   Dude Perfect Outdoors — blaze orange and dark olive
+   ========================================================= */
+
+body[data-channel-theme="dude-perfect-outdoors"] {
+  --channel-orange: #FF7910;
+  --channel-olive: #433E2A;
+  --channel-ink: #1F1D12;
+  --channel-soft-orange: #FFA35C;
+  --channel-paper: #FFFFFF;
+  --channel-muted: #D8D3BF;
+  --channel-line: #6B6547;
+
+  background-color: var(--channel-orange);
+  color: var(--channel-ink);
+}
+
+/* Header */
+
+[data-channel-theme="dude-perfect-outdoors"] > header {
+  background-color: var(--channel-olive);
+  color: var(--channel-paper);
+  border-bottom: 4px solid var(--channel-ink);
+}
+
+[data-channel-theme="dude-perfect-outdoors"] > header [class~="text-[#2EFCE6]"],
+[data-channel-theme="dude-perfect-outdoors"] > header [class*="hover:text-[#2EFCE6]"]:hover,
+[data-channel-theme="dude-perfect-outdoors"] > header [class*="hover:text-[#22D3C5]"]:hover {
+  color: var(--channel-soft-orange);
+}
+
+/* Text on the orange background */
+
+[data-channel-theme="dude-perfect-outdoors"] .channel-video,
+[data-channel-theme="dude-perfect-outdoors"] .channel-video .channel-label,
+[data-channel-theme="dude-perfect-outdoors"] .channel-video [class~="text-neutral-900"],
+[data-channel-theme="dude-perfect-outdoors"] .channel-video [class~="text-neutral-500"],
+[data-channel-theme="dude-perfect-outdoors"] .channel-video [class~="text-neutral-600"],
+[data-channel-theme="dude-perfect-outdoors"] .channel-video [class~="text-neutral-400"],
+[data-channel-theme="dude-perfect-outdoors"] .channel-video [class~="text-[#2EFCE6]"],
+[data-channel-theme="dude-perfect-outdoors"] .channel-video [class*="hover:text-[#2EFCE6]"]:hover {
+  color: var(--channel-ink);
+}
+
+/* Dividers and active tab on the orange background */
+
+[data-channel-theme="dude-perfect-outdoors"] .channel-video [class~="border-neutral-200"],
+[data-channel-theme="dude-perfect-outdoors"] .channel-video [class~="divide-neutral-200"] > * {
+  border-color: var(--channel-olive);
+}
+
+[data-channel-theme="dude-perfect-outdoors"] .channel-video [class~="border-[#2EFCE6]"],
+[data-channel-theme="dude-perfect-outdoors"] .channel-video [class*="hover:border-[#2EFCE6]"]:hover {
+  border-color: var(--channel-ink);
+}
+
+/* Olive panels */
+
+[data-channel-theme="dude-perfect-outdoors"] .channel-video :is(
+  [class~="bg-neutral-50"],
+  [class~="bg-gray-50"],
+  [class~="bg-white"]
+) {
+  background-color: var(--channel-olive);
+  border-color: var(--channel-olive);
+  color: var(--channel-paper);
+}
+
+[data-channel-theme="dude-perfect-outdoors"] .channel-video :is(
+  [class~="bg-neutral-50"],
+  [class~="bg-gray-50"],
+  [class~="bg-white"]
+) [class~="text-neutral-500"] {
+  color: var(--channel-muted);
+}
+
+[data-channel-theme="dude-perfect-outdoors"] .channel-video :is(
+  [class~="bg-neutral-50"],
+  [class~="bg-gray-50"],
+  [class~="bg-white"]
+) [class~="text-[#2EFCE6]"] {
+  color: var(--channel-soft-orange);
+}
+
+/* Footer */
+
+[data-channel-theme="dude-perfect-outdoors"] > footer {
+  background-color: var(--channel-olive);
+  color: var(--channel-paper);
+  border-color: var(--channel-line);
+}
+
+[data-channel-theme="dude-perfect-outdoors"] > footer .text-gray-500 {
+  color: var(--channel-muted);
+}
+
+[data-channel-theme="dude-perfect-outdoors"] > footer a:hover {
+  color: var(--channel-soft-orange);
+}
