@@ -1,5 +1,7 @@
+from urllib.parse import urlencode
+
 from fastapi import APIRouter, Request, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from app import queries as app_queries
 from app.overtime import queries
 from app.overtime.cool_not_cool_routes import router as cool_not_cool_router
@@ -22,21 +24,13 @@ def overtime_page(request: Request):
     )
 
 
-@router.get("/items", response_class=HTMLResponse)
-def overtime_items_page(
-    request: Request,
-    q: str | None = None,
-):
-    q = q.strip() if q else None
+@router.get("/items")
+def overtime_items_page(q: str | None = None):
+    url = "/overtime/cool-not-cool"
+    if q and q.strip():
+        url += "?" + urlencode({"q": q.strip()}) + "#items"
+    return RedirectResponse(url)
 
-    return render(
-        request,
-        "overtime/items/index.html",
-        {
-            "query": q,
-            "items": queries.search_overtime_items(q) if q else [],
-        },
-    )
 
 @router.get("/episodes", response_class=HTMLResponse)
 def overtime_episodes_page(request: Request):
