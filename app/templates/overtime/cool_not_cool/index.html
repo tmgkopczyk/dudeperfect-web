@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% import "overtime/cool_not_cool/_macros.html" as ui %}
+
+{% block title %}Cool Not Cool | Dude Perfect Fan Archive{% endblock %}
+
+{% block content %}
+{% set field = "w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500" %}
+<div class="max-w-6xl mx-auto px-4 py-10">
+
+    <div class="mb-8">
+        <a href="/overtime" class="inline-flex items-center text-sm text-cyan-700 hover:underline mb-4">← Overtime</a>
+        <h1 class="text-4xl font-bold text-gray-900 mb-2">Cool Not Cool</h1>
+        <p class="text-lg text-gray-600">Every item, every vote, and who agrees with whom.</p>
+    </div>
+
+    <!-- Verdicts -->
+    <div class="grid grid-cols-2 lg:grid-cols-6 gap-4 mb-12">
+        {{ ui.stat(overview.item_count, "Items") }}
+        {{ ui.stat(overview.super_cool, "Super Cool") }}
+        {{ ui.stat(overview.cool, "Cool") }}
+        {{ ui.stat(overview.tie, "Ties") }}
+        {{ ui.stat(overview.not_cool, "Not Cool") }}
+        {{ ui.stat(overview.super_not_cool, "Super Not Cool") }}
+    </div>
+
+    <!-- Items -->
+    <h2 id="items" class="text-2xl font-bold text-gray-900 mb-5">Items</h2>
+
+    <form method="get" action="{{ ui.base }}#items" class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm mb-6">
+        <div class="grid md:grid-cols-3 gap-4 mb-4">
+            <label class="block text-sm text-gray-600">Item
+                <input type="search" name="q" value="{{ filters.q or '' }}" placeholder="Search items..." class="{{ field }}">
+            </label>
+            <label class="block text-sm text-gray-600">Presenter
+                <select name="presenter" class="{{ field }}">
+                    <option value="">Anyone</option>
+                    {% for p in presenters %}<option value="{{ p.id }}" {% if p.id == filters.presenter %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
+                </select>
+            </label>
+            <label class="block text-sm text-gray-600">Verdict
+                <select name="verdict" class="{{ field }}">
+                    <option value="">Any verdict</option>
+                    {% for v in verdicts %}<option value="{{ v }}" {% if v == filters.verdict %}selected{% endif %}>{{ ui.label(v) }}</option>{% endfor %}
+                    <option value="none" {% if filters.verdict == "none" %}selected{% endif %}>No verdict</option>
+                </select>
+            </label>
+            <label class="block text-sm text-gray-600">Voter
+                <select name="voter" class="{{ field }}">
+                    <option value="">Anyone</option>
+                    {% for p in voters %}<option value="{{ p.id }}" {% if p.id == filters.voter %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
+                </select>
+            </label>
+            <label class="block text-sm text-gray-600">Their vote (pick a voter first)
+                <select name="vote" class="{{ field }}">
+                    <option value="">Any vote</option>
+                    {% for v in votes %}<option value="{{ v }}" {% if v == filters.vote %}selected{% endif %}>{{ ui.label(v) }}</option>{% endfor %}
+                </select>
+            </label>
+            <label class="block text-sm text-gray-600">Sort by
+                <select name="sort" class="{{ field }}">
+                    {% for key, name in [("newest", "Newest"), ("oldest", "Oldest"), ("coolest", "Coolest"), ("least_cool", "Least cool"), ("divisive", "Most divisive")] %}
+                    <option value="{{ key }}" {% if key == filters.sort %}selected{% endif %}>{{ name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+        </div>
+        <div class="flex items-center gap-4">
+            <button type="submit" class="px-6 py-3 bg-cyan-600 text-white font-semibold rounded-lg hover:bg-cyan-700 transition">Show items</button>
+            <a href="{{ ui.base }}#items" class="text-cyan-700 hover:underline">Clear</a>
+        </div>
+    </form>
+
+    <p class="text-gray-600 mb-4"><strong class="text-gray-900">{{ total }}</strong> {{ "item" if total == 1 else "items" }}</p>
+
+    {% if items %}
+    <div class="space-y-4 mb-6">
+        {% for item in items %}
+        <article class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
+            <div class="flex items-start justify-between gap-4">
+                <div class="min-w-0">
+                    <h3 class="text-xl font-semibold text-gray-900">
+                        <a href="{{ ui.base }}/items/{{ item.item_id }}" class="hover:underline">{{ item.item_name }}</a>
+                    </h3>
+                    <p class="text-gray-600 mt-1">
+                        {% if item.presenter_name %}Presented by <a href="{{ ui.base }}/players/{{ item.presenter_id }}" class="text-cyan-700 hover:underline">{{ item.presenter_name }}</a>{% else %}Presenter unknown{% endif %}
+                        {% if item.episode_id %}· <a href="/overtime/episodes/{{ item.episode_id }}" class="text-cyan-700 hover:underline">Overtime {{ item.episode_number }}</a>{% endif %}
+                    </p>
+                    <p class="text-sm text-gray-500 mt-1">{{ item.cool_votes }} cool, {{ item.not_cool_votes }} not cool</p>
+                </div>
+                {{ ui.badge(item.overall) }}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="bg-gray-50 border border-gray-200 rounded-xl p-6 text-gray-600 mb-6">No items match those filters.</div>
+    {% endif %}
+
+    {% if page_count > 1 %}
+    <nav aria-label="Pages" class="flex items-center justify-between mb-12">
+        <span>{% if page > 1 %}<a href="{{ ui.base }}?{{ query_string }}&page={{ page - 1 }}#items" class="text-cyan-700 hover:underline">← Previous</a>{% endif %}</span>
+        <span class="text-gray-600">Page {{ page }} of {{ page_count }}</span>
+        <span>{% if page < page_count %}<a href="{{ ui.base }}?{{ query_string }}&page={{ page + 1 }}#items" class="text-cyan-700 hover:underline">Next →</a>{% endif %}</span>
+    </nav>
+    {% endif %}
+
+    <!-- Leaderboards -->
+    <h2 class="text-2xl font-bold text-gray-900 mb-2">Leaderboards</h2>
+    <p class="text-gray-600 mb-5">Minimum {{ min_sample }} items or votes. Percentages count only cool and not cool votes.</p>
+
+    <div class="grid md:grid-cols-2 gap-5">
+        <section class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm overflow-x-auto">
+            <h3 class="text-xl font-semibold text-gray-900 mb-3">Coolest presenters</h3>
+            <table class="w-full text-left">
+                <thead class="text-sm text-gray-500"><tr><th class="py-2">Presenter</th><th class="py-2 text-right">Items</th><th class="py-2 text-right">Super Cool</th><th class="py-2 text-right">Cool votes</th></tr></thead>
+                <tbody>
+                {% for r in top_presenters %}
+                <tr class="border-t border-gray-200"><td class="py-2"><a href="{{ ui.base }}/players/{{ r.player_id }}" class="text-cyan-700 hover:underline">{{ r.player_name }}</a></td><td class="py-2 text-right">{{ r.items_presented }}</td><td class="py-2 text-right">{{ r.super_cool_items }}</td><td class="py-2 text-right">{{ ui.pct(r.cool_pct) }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <section class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm overflow-x-auto">
+            <h3 class="text-xl font-semibold text-gray-900 mb-3">Easiest to impress</h3>
+            <table class="w-full text-left">
+                <thead class="text-sm text-gray-500"><tr><th class="py-2">Voter</th><th class="py-2 text-right">Stood alone</th><th class="py-2 text-right">Votes cool</th></tr></thead>
+                <tbody>
+                {% for r in top_voters %}
+                <tr class="border-t border-gray-200"><td class="py-2"><a href="{{ ui.base }}/players/{{ r.player_id }}" class="text-cyan-700 hover:underline">{{ r.player_name }}</a></td><td class="py-2 text-right">{{ r.lone_votes }}</td><td class="py-2 text-right">{{ ui.pct(r.cool_pct) }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <section class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm md:col-span-2 overflow-x-auto">
+            <h3 class="text-xl font-semibold text-gray-900 mb-3">Who agrees most</h3>
+            <table class="w-full text-left">
+                <thead class="text-sm text-gray-500"><tr><th class="py-2">Pair</th><th class="py-2 text-right">Items both voted on</th><th class="py-2 text-right">Agreed</th></tr></thead>
+                <tbody>
+                {% for r in agreement %}
+                <tr class="border-t border-gray-200"><td class="py-2">{{ r.voter_a }} and {{ r.voter_b }}</td><td class="py-2 text-right">{{ r.shared_votes }}</td><td class="py-2 text-right">{{ ui.pct(r.agree_pct) }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </div>
+</div>
+{% endblock %}

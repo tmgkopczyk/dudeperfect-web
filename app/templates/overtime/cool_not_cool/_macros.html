@@ -1,0 +1,31 @@
+{% set base = "/overtime/cool-not-cool" %}
+
+{% macro label(value) %}{{ "N/A" if value == "na" else value | replace("_", " ") | title }}{% endmacro %}
+
+{% macro badge(value) %}
+<span class="inline-flex shrink-0 px-2.5 py-1 text-sm font-semibold rounded-full
+    {% if value in ('super_cool', 'cool') %}bg-green-50 text-green-800
+    {% elif value in ('super_not_cool', 'not_cool') %}bg-red-50 text-red-800
+    {% else %}bg-gray-100 text-gray-700{% endif %}">{{ label(value) if value else "No verdict" }}</span>
+{% endmacro %}
+
+{% macro stat(value, text) %}
+<div class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
+    <div class="text-3xl font-bold text-gray-900">{{ value }}</div>
+    <div class="text-gray-500 mt-1">{{ text }}</div>
+</div>
+{% endmacro %}
+
+{% macro pct(value) %}{{ "%.1f%%" | format(value) if value is not none else "–" }}{% endmacro %}
+
+{% macro item_row(item) %}
+<li class="flex items-center justify-between gap-4 py-3">
+    <div class="min-w-0">
+        <a href="{{ base }}/items/{{ item.item_id }}" class="font-medium text-cyan-700 hover:underline">{{ item.item_name }}</a>
+        <div class="text-sm text-gray-500">
+            {% if item.player_vote %}Voted {{ label(item.player_vote) }} · {% endif %}{{ item.cool_votes }} cool, {{ item.not_cool_votes }} not cool{% if item.episode_number is not none %} · Overtime {{ item.episode_number }}{% endif %}
+        </div>
+    </div>
+    {{ badge(item.overall) }}
+</li>
+{% endmacro %}

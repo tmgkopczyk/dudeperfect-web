@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% import "overtime/cool_not_cool/_macros.html" as ui %}
+
+{% block title %}{{ player.name }} | Cool Not Cool | Dude Perfect Fan Archive{% endblock %}
+
+{% block content %}
+{% set card = "bg-white border border-gray-200 rounded-xl p-6 shadow-sm" %}
+<div class="max-w-5xl mx-auto px-4 py-10">
+
+    <a href="{{ ui.base }}" class="inline-flex items-center text-sm text-cyan-700 hover:underline mb-4">← Cool Not Cool</a>
+    <h1 class="text-3xl font-bold text-gray-900 mb-8">{{ player.name }} on Cool Not Cool</h1>
+
+    {% if player.presenter %}
+    <h2 class="text-2xl font-bold text-gray-900 mb-5">As a presenter</h2>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+        {{ ui.stat(player.presenter.items_presented, "Items presented") }}
+        {{ ui.stat(ui.pct(player.presenter.cool_pct), "Cool votes received") }}
+        {{ ui.stat(player.presenter.super_cool_items, "Super Cool") }}
+        {{ ui.stat(player.presenter.super_not_cool_items, "Super Not Cool") }}
+    </div>
+    <div class="grid md:grid-cols-2 gap-5 mb-5">
+        {% for title, rows in [("Coolest items", coolest), ("Least cool items", least_cool)] if rows %}
+        <section class="{{ card }}">
+            <h3 class="text-xl font-semibold text-gray-900 mb-3">{{ title }}</h3>
+            <ul class="divide-y divide-gray-200">{% for item in rows %}{{ ui.item_row(item) }}{% endfor %}</ul>
+        </section>
+        {% endfor %}
+    </div>
+    <p class="mb-12"><a href="{{ ui.base }}?presenter={{ player.id }}#items" class="text-cyan-700 hover:underline">See every item {{ player.name }} presented</a></p>
+    {% endif %}
+
+    {% if player.voter %}
+    <h2 class="text-2xl font-bold text-gray-900 mb-5">As a voter</h2>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+        {{ ui.stat(player.voter.cool_votes, "Cool votes") }}
+        {{ ui.stat(player.voter.not_cool_votes, "Not cool votes") }}
+        {{ ui.stat(ui.pct(player.voter.cool_pct), "Votes cool") }}
+        {{ ui.stat(player.voter.lone_votes, "Stood alone") }}
+    </div>
+    <div class="grid md:grid-cols-2 gap-5">
+        {% if player.agreement %}
+        <section class="{{ card }}">
+            <h3 class="text-xl font-semibold text-gray-900 mb-3">Agrees with</h3>
+            <table class="w-full text-left">
+                <thead class="text-sm text-gray-500"><tr><th class="py-2">Voter</th><th class="py-2 text-right">Items</th><th class="py-2 text-right">Agreed</th></tr></thead>
+                <tbody>
+                {% for r in player.agreement %}
+                <tr class="border-t border-gray-200"><td class="py-2"><a href="{{ ui.base }}/players/{{ r.player_id }}" class="text-cyan-700 hover:underline">{{ r.player_name }}</a></td><td class="py-2 text-right">{{ r.shared_votes }}</td><td class="py-2 text-right">{{ ui.pct(r.agree_pct) }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </section>
+        {% endif %}
+        {% if player.lone_items %}
+        <section class="{{ card }}">
+            <h3 class="text-xl font-semibold text-gray-900 mb-3">Stood alone on</h3>
+            <ul class="divide-y divide-gray-200">{% for item in player.lone_items %}{{ ui.item_row(item) }}{% endfor %}</ul>
+        </section>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

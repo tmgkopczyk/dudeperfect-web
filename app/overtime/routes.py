@@ -2,6 +2,7 @@ from fastapi import APIRouter, Request, HTTPException
 from fastapi.responses import HTMLResponse
 from app import queries as app_queries
 from app.overtime import queries
+from app.overtime.cool_not_cool_routes import router as cool_not_cool_router
 from app.web import render
 
 router = APIRouter(
@@ -130,3 +131,6 @@ def overtime_segment_type_page(
             "appearances": rich_appearances,
         }
     )
+
+
+router.include_router(cool_not_cool_router)

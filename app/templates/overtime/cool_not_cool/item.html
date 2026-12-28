@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% import "overtime/cool_not_cool/_macros.html" as ui %}
+
+{% block title %}{{ item.item_name }} | Cool Not Cool | Dude Perfect Fan Archive{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-10">
+
+    <a href="{{ ui.base }}" class="inline-flex items-center text-sm text-cyan-700 hover:underline mb-4">← Cool Not Cool</a>
+
+    <div class="flex items-start justify-between gap-4 mb-2">
+        <h1 class="text-3xl font-bold text-gray-900">{{ item.item_name }}</h1>
+        {{ ui.badge(item.overall) }}
+    </div>
+    <p class="text-gray-600 mb-8">
+        {% if item.presenter_name %}Presented by <a href="{{ ui.base }}/players/{{ item.presenter_id }}" class="text-cyan-700 hover:underline">{{ item.presenter_name }}</a>{% else %}Presenter unknown{% endif %}
+        {% if item.episode_id %}in <a href="/overtime/episodes/{{ item.episode_id }}" class="text-cyan-700 hover:underline">Overtime {{ item.episode_number }}</a>{% endif %}
+    </p>
+
+    <section class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm mb-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-3">Votes</h2>
+        {% if item.votes %}
+        <ul class="grid md:grid-cols-2 gap-3">
+            {% for v in item.votes %}
+            <li class="flex items-center justify-between gap-4 border border-gray-200 rounded-lg px-4 py-2">
+                <a href="{{ ui.base }}/players/{{ v.voter_id }}" class="text-cyan-700 hover:underline">{{ v.voter_name }}</a>
+                {{ ui.badge(v.vote) }}
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-gray-600">No votes recorded for this item.</p>
+        {% endif %}
+    </section>
+
+    {% if item.video_id %}
+    <section class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm mb-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-3">Episode</h2>
+        <p class="text-gray-600 mb-4">{{ item.video_title }}</p>
+        <a href="/videos/{{ item.video_id }}" class="inline-flex items-center justify-center px-4 py-2 border border-gray-300 rounded-lg font-medium text-gray-700 hover:bg-gray-50 transition">View Video</a>
+    </section>
+    {% endif %}
+
+    {% if item.related %}
+    <section class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+        <h2 class="text-xl font-semibold text-gray-900 mb-3">Also in this segment</h2>
+        <ul class="divide-y divide-gray-200">
+            {% for r in item.related %}
+            <li class="flex items-center justify-between gap-4 py-3">
+                <span class="min-w-0">
+                    <a href="{{ ui.base }}/items/{{ r.item_id }}" class="font-medium text-cyan-700 hover:underline">{{ r.item_name }}</a>
+                    {% if r.presenter_name %}<span class="text-sm text-gray-500">by {{ r.presenter_name }}</span>{% endif %}
+                </span>
+                {{ ui.badge(r.overall) }}
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
