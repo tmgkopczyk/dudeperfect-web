@@ -90,3 +90,22 @@ def test_games_page_lists_most_played_first(monkeypatch):
 
     assert html.index("Game B") < html.index("Game A")
     assert "/gaming/videos?game=b" in html
+
+
+def test_outdoors_map_groups_pins_and_lists_unmapped(monkeypatch):
+    def trip(video_id, places):
+        return {**TRIP, "id": video_id, "title": f"Trip {video_id}", "places": places}
+
+    colorado = {"name": "Colorado", "flag": None, "latitude": 39.0, "longitude": -105.5}
+    ranch = {"name": "Ranch", "flag": None, "latitude": None, "longitude": None}
+    trips = [trip(1, [colorado]), trip(2, [colorado, ranch]), trip(3, [ranch]), trip(4, [])]
+
+    pins, unmapped = outdoors.group_trips_by_pin(trips)
+    assert [[t["id"] for t in pin["trips"]] for pin in pins] == [[1, 2]]
+    assert [t["id"] for t in unmapped] == [3, 4]
+
+    monkeypatch.setattr(outdoors, "get_trips", lambda: trips)
+    response = client.get("/outdoors/map")
+    assert response.status_code == 200
+    assert "Not on the map yet" in response.text
+    assert '"url": "/videos/1"' in response.text

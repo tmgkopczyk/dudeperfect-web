@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Trip Map - Dude Perfect Outdoors - Dude Perfect Fan Archive{% endblock %}
+
+{% block description %}A map of the places Dude Perfect Outdoors has been, with the video from each trip.{% endblock %}
+
+{% block extra_css %}
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+  crossorigin=""
+>
+<style>
+  /* "isolation" keeps the map's layers underneath the Channels menu. */
+  #trip-map { height: min(70vh, 560px); isolation: isolate; }
+
+  .trip-pin {
+    background: #FF7910;
+    border: 4px solid #433E2A;
+    border-radius: 9999px;
+    box-shadow: 0 0 0 2px #FFFFFF;
+  }
+  .trip-pin:focus-visible { outline: 3px solid #1F1D12; outline-offset: 3px; }
+
+  .leaflet-popup-content a { color: #433E2A; font-weight: 600; text-decoration: underline; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="channel-video space-y-6">
+
+  <div class="space-y-2">
+    <h1 class="text-3xl font-bold">Trip Map</h1>
+    <p class="text-neutral-500">
+      Pins are approximate. Select one to see the video from that trip.
+    </p>
+  </div>
+
+  <div id="trip-map" role="region" aria-label="Map of Dude Perfect Outdoors trips"
+       class="rounded-xl overflow-hidden border border-neutral-200"></div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for pin in pins %}
+    <div class="bg-neutral-50 border border-neutral-200 rounded-xl p-4 space-y-1">
+      <h2 class="font-semibold text-lg text-[#2EFCE6]">{{ pin.name }}</h2>
+      {% for trip in pin.trips %}
+      <p class="text-sm">
+        <a href="{{ url_for('video_detail', video_id=trip.id) }}" class="underline">{{ trip.title }}</a>
+      </p>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if unmapped %}
+  <div class="space-y-2">
+    <h2 class="text-xl font-bold">Not on the map yet</h2>
+    <ul class="list-disc pl-5 text-sm space-y-1">
+      {% for trip in unmapped %}
+      <li><a href="{{ url_for('video_detail', video_id=trip.id) }}" class="underline">{{ trip.title }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+</section>
+
+<script id="trip-pins" type="application/json">{{ map_pins | tojson }}</script>
+<script
+  src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+  crossorigin=""
+></script>
+<script>
+  (() => {
+    const container = document.getElementById("trip-map");
+
+    // If Leaflet can't load, the list of places still works on its own.
+    if (typeof L === "undefined") {
+      container.remove();
+      return;
+    }
+
+    const pins = JSON.parse(document.getElementById("trip-pins").textContent);
+    const map = L.map(container, { scrollWheelZoom: false }).setView([39, -98], 3);
+
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    }).addTo(map);
+
+    const icon = L.divIcon({ className: "trip-pin", iconSize: [24, 24] });
+
+    for (const pin of pins) {
+      const popup = document.createElement("div");
+      const place = document.createElement("strong");
+      place.textContent = pin.name;
+      popup.append(place);
+
+      for (const trip of pin.trips) {
+        const line = document.createElement("div");
+        const link = document.createElement("a");
+        link.href = trip.url;
+        link.textContent = trip.title;
+        line.append(link, trip.activity ? ` (${trip.activity})` : "");
+        popup.append(line);
+      }
+
+      L.marker([pin.latitude, pin.longitude], { icon, title: pin.name, alt: pin.name })
+        .bindPopup(popup)
+        .addTo(map);
+    }
+
+    if (pins.length) {
+      map.fitBounds(pins.map((pin) => [pin.latitude, pin.longitude]), {
+        padding: [40, 40],
+        maxZoom: 8,
+      });
+    }
+  })();
+</script>
+
+{% endblock %}

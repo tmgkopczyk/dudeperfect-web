@@ -22,7 +22,9 @@ def get_trips(video_id: int | None = None):
                 SELECT jsonb_agg(
                     jsonb_build_object(
                         'name', l.name,
-                        'flag', c.flag_emoji
+                        'flag', c.flag_emoji,
+                        'latitude', l.latitude::float8,
+                        'longitude', l.longitude::float8
                     ) ORDER BY l.id
                 )
                 FROM outdoors_episode_locations l
@@ -86,3 +88,40 @@ def get_trips(video_id: int | None = None):
 def get_trip(video_id: int):
     trips = get_trips(video_id)
     return trips[0] if trips else None
+
+
+def group_trips_by_pin(trips: list[dict]):
+    """
+    Split trips into map pins and trips that can't be mapped yet.
+
+    Trips to the same spot share one pin.
+    """
+    pins = {}
+    unmapped = []
+
+    for trip in trips:
+        mapped = False
+
+        for place in trip["places"]:
+            latitude = place.get("latitude")
+            longitude = place.get("longitude")
+
+            if latitude is None or longitude is None:
+                continue
+
+            pin = pins.setdefault(
+                (latitude, longitude),
+                {
+                    "name": place["name"],
+                    "latitude": latitude,
+                    "longitude": longitude,
+                    "trips": [],
+                },
+            )
+            pin["trips"].append(trip)
+            mapped = True
+
+        if not mapped:
+            unmapped.append(trip)
+
+    return list(pins.values()), unmapped
